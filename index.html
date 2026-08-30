@@ -299,6 +299,14 @@
         <label for="lev">Leverage (x)</label>
         <input type="number" id="lev" value="50">
       </div>
+      <div class="field">
+        <label for="margin-mode">Mode margin</label>
+        <select id="margin-mode">
+          <option value="isolated">Isolated</option>
+          <option value="cross">Cross</option>
+        </select>
+        <p id="margin-mode-help" style="font-size:11px;color:var(--muted);margin:6px 0 0;line-height:1.5;"></p>
+      </div>
       </div>
     </details>
 
@@ -476,13 +484,20 @@ function calc(){
   const tp2 = parseFloat(document.getElementById('tp2').value) || 0;
   const tp3 = parseFloat(document.getElementById('tp3').value) || 0;
   const sl = parseFloat(document.getElementById('sl').value) || 0;
+  const marginMode = document.getElementById('margin-mode').value;
 
   const modalUsd = modalRp / kurs;
   const marginUsd = modalUsd * (alokasi/100);
   const marginRp = marginUsd * kurs;
   const notionalUsd = marginUsd * lev;
   const notionalRp = notionalUsd * kurs;
-  const liqPrice = entry * (1 - 1/lev);
+
+  // Cap = jumlah dana maksimum yang bisa habis sebelum posisi ditutup paksa.
+  // Isolated: dibatasi cuma margin posisi ini. Cross: bisa "menyedot" seluruh modal.
+  const cap = marginMode === 'cross' ? modalUsd : marginUsd;
+  const liqFraction = (marginUsd > 0 && lev > 0) ? cap / (marginUsd * lev) : 1;
+  const liqPrice = entry * (1 - liqFraction);
+  const liqUnreachable = liqFraction >= 1;
 
   document.getElementById('margin-usd').textContent = fmtUSD(marginUsd);
   const alokasiHelp = document.getElementById('alokasi-help');
@@ -494,23 +509,38 @@ function calc(){
   document.getElementById('margin-idr').textContent = fmtIDR(marginRp);
   document.getElementById('notional-usd').textContent = fmtUSD(notionalUsd);
   document.getElementById('notional-idr').textContent = fmtIDR(notionalRp);
-  document.getElementById('liq-price').textContent = entry ? fmtPrice(liqPrice) : '-';
 
-  document.getElementById('warning').classList.toggle('show', sl > 0 && entry > 0 && sl < liqPrice);
+  const marginModeHelp = document.getElementById('margin-mode-help');
+  if (marginMode === 'cross'){
+    marginModeHelp.innerHTML = 'Cross: kalau posisi ini mulai rugi, exchange bisa otomatis menyedot sisa modal kamu (<b style="color:var(--text);">' + fmtIDR(modalRp) + '</b>) sebagai jaminan tambahan sebelum benar-benar liquidated.';
+  } else {
+    marginModeHelp.innerHTML = 'Isolated: kalau kena liquidation, cuma margin posisi ini (<b style="color:var(--text);">' + fmtIDR(marginRp) + '</b>) yang hilang, sisa modal kamu tidak tersentuh.';
+  }
+
+  document.getElementById('liq-price').textContent = (entry && !liqUnreachable) ? fmtPrice(liqPrice) : (entry ? 'nyaris tidak mungkin' : '-');
+  document.getElementById('liq-price-note').textContent = liqUnreachable
+    ? 'dengan Cross, seluruh modal jadi backstop — hampir tidak akan ke-liquidate oleh SL wajar'
+    : 'berdasarkan entry, leverage & mode margin';
+
+  document.getElementById('warning').classList.toggle('show', sl > 0 && entry > 0 && !liqUnreachable && sl < liqPrice);
 
   const liqWarning = document.getElementById('liq-warning');
   const liqTitle = document.getElementById('liq-warning-title');
   const liqBody = document.getElementById('liq-warning-body');
   if (entry > 0 && lev > 0){
-    const jarakPct = 100 / lev;
     let level, levelClass;
     if (lev >= 40){ level = 'Sangat tinggi'; levelClass = ''; }
     else if (lev >= 15){ level = 'Tinggi'; levelClass = 'amber'; }
     else { level = 'Sedang'; levelClass = 'amber'; }
     liqWarning.classList.remove('amber');
     if (levelClass) liqWarning.classList.add(levelClass);
-    liqTitle.textContent = 'Risiko leverage: ' + level + ' (' + lev + 'x)';
-    liqBody.innerHTML = 'Harga cuma perlu bergerak <b>' + jarakPct.toFixed(2) + '%</b> melawan posisi kamu untuk kena liquidation. Dari entry ' + fmtPrice(entry) + ', posisi akan <b>liquidated di harga ' + fmtPrice(liqPrice) + '</b> — di titik itu margin <b>di posisi ini</b> (' + fmtIDR(marginRp) + ', bukan seluruh modal kamu) habis total.';
+    liqTitle.textContent = 'Risiko leverage: ' + level + ' (' + lev + 'x, ' + (marginMode==='cross'?'Cross':'Isolated') + ')';
+    if (liqUnreachable){
+      liqBody.innerHTML = 'Dengan mode <b>Cross</b> dan alokasi sekecil ini, seluruh modal kamu (' + fmtIDR(modalRp) + ') jadi jaminan cadangan — posisi hampir tidak akan ke-liquidate oleh pergerakan harga yang wajar. Tapi ini <b>bukan berarti aman</b>: kalau harga terus melawan tanpa henti, seluruh modal kamu bisa habis pelan-pelan sebelum liquidation "resmi" terjadi. Tetap pasang SL supaya kerugian terbatas.';
+    } else {
+      const jarakPct = liqFraction * 100;
+      liqBody.innerHTML = 'Harga cuma perlu bergerak <b>' + jarakPct.toFixed(2) + '%</b> melawan posisi kamu untuk kena liquidation. Dari entry ' + fmtPrice(entry) + ', posisi akan <b>liquidated di harga ' + fmtPrice(liqPrice) + '</b> — di titik itu ' + (marginMode==='cross' ? '<b>seluruh modal kamu</b> (' + fmtIDR(modalRp) + ', bukan cuma margin posisi ini)' : 'margin <b>di posisi ini</b> (' + fmtIDR(marginRp) + ', bukan seluruh modal kamu)') + ' habis total.';
+    }
   } else {
     liqWarning.classList.remove('show');
   }
@@ -524,10 +554,15 @@ function calc(){
 
   function computeOutcome(price, marginOverride){
     const m = marginOverride !== undefined ? marginOverride : marginUsd;
+    const thisCap = marginMode === 'cross' ? modalUsd : m;
     const pctPrice = (price - entry) / entry * 100;
     const pctMargin = pctPrice * lev;
-    const liquidated = pctMargin <= -100;
-    const pnlUsd = liquidated ? -m : m * (pctMargin/100);
+    let pnlUsd = m * (pctMargin/100);
+    let liquidated = false;
+    if (pnlUsd <= -thisCap){
+      pnlUsd = -thisCap;
+      liquidated = true;
+    }
     return {pctPrice, pnlUsd, pnlRp: pnlUsd * kurs, liquidated};
   }
 
@@ -541,7 +576,7 @@ function calc(){
     div.innerHTML = `
       <div class="label">Kalau kena stop loss</div>
       <div class="value">- ${fmtIDR(Math.abs(o.pnlRp))}</div>
-      <div class="value sub-value">${o.liquidated ? 'margin di posisi ini habis (bukan seluruh modal kamu)' : fmtUSD(Math.abs(o.pnlUsd)) + ' rugi'}</div>
+      <div class="value sub-value">${o.liquidated ? (marginMode === 'cross' ? 'liquidated — seluruh modal jadi jaminan' : 'margin di posisi ini habis (bukan seluruh modal kamu)') : fmtUSD(Math.abs(o.pnlUsd)) + ' rugi'}</div>
       <div class="value sub-value" style="margin-top:6px;color:var(--text);">Sisa modal: <b>${fmtIDR(sisaModal)}</b></div>
     `;
     cards.appendChild(div);
@@ -623,6 +658,7 @@ function calc(){
   document.getElementById(id).addEventListener('input', calc);
 });
 document.getElementById('instrument').addEventListener('change', applyInstrument);
+document.getElementById('margin-mode').addEventListener('change', calc);
 applyInstrument();
 
 function setTheme(theme){
