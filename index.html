@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kalkulator Trading Leverage — USD/IDR</title>
+<style>
+  :root{
+    --bg:#0a0d12;
+    --panel:#12161d;
+    --panel2:#171c25;
+    --border:#232a35;
+    --text:#e6e9ef;
+    --muted:#7d8590;
+    --green:#00d97e;
+    --red:#ff5c5c;
+    --amber:#ffb020;
+    --input-bg:#0a0d12;
+    --warn-red-bg:rgba(255,92,92,.08);
+    --warn-red-border:rgba(255,92,92,.35);
+    --warn-red-text:#ffb3b3;
+    --warn-amber-bg:rgba(255,176,32,.08);
+    --warn-amber-border:rgba(255,176,32,.35);
+    --warn-amber-text:#ffd699;
+    --stat-loss-bg:rgba(255,92,92,.06);
+    --stat-loss-border:rgba(255,92,92,.35);
+    --stat-profit-bg:rgba(0,217,126,.05);
+    --stat-profit-border:rgba(0,217,126,.3);
+    --tag-tp-bg:rgba(0,217,126,.12);
+    --tag-sl-bg:rgba(255,92,92,.12);
+    --active-row-bg:rgba(0,217,126,.06);
+    --select-arrow:%237d8590;
+    --mono:'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  }
+  [data-theme="light"]{
+    --bg:#f4f5f7;
+    --panel:#ffffff;
+    --panel2:#f1f3f6;
+    --border:#e0e3e9;
+    --text:#161b22;
+    --muted:#5b6472;
+    --green:#059669;
+    --red:#dc2626;
+    --amber:#b45309;
+    --input-bg:#f9fafb;
+    --warn-red-bg:rgba(220,38,38,.06);
+    --warn-red-border:rgba(220,38,38,.3);
+    --warn-red-text:#b91c1c;
+    --warn-amber-bg:rgba(180,83,9,.08);
+    --warn-amber-border:rgba(180,83,9,.3);
+    --warn-amber-text:#92400e;
+    --stat-loss-bg:rgba(220,38,38,.05);
+    --stat-loss-border:rgba(220,38,38,.25);
+    --stat-profit-bg:rgba(5,150,105,.05);
+    --stat-profit-border:rgba(5,150,105,.25);
+    --tag-tp-bg:rgba(5,150,105,.12);
+    --tag-sl-bg:rgba(220,38,38,.12);
+    --active-row-bg:rgba(5,150,105,.07);
+    --select-arrow:%235b6472;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    padding:32px 16px 80px;
+    transition:background .15s, color .15s;
+  }
+  .wrap{max-width:920px;margin:0 auto;}
+  header{margin-bottom:28px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;}
+  @media (max-width:640px){header{flex-direction:column;}.theme-toggle{align-self:flex-start;}}
+  header .header-text{flex:1;}
+  .theme-toggle{
+    flex-shrink:0;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:6px;
+  }
+  .theme-toggle button{
+    background:transparent;
+    border:none;
+    color:var(--muted);
+    font-family:var(--mono);
+    font-size:12px;
+    padding:6px 12px;
+    border-radius:6px;
+    cursor:pointer;
+    transition:background .15s, color .15s;
+  }
+  .theme-toggle button.active{background:var(--panel2);color:var(--text);}
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:.12em;
+    color:var(--green);
+    text-transform:uppercase;
+    margin:0 0 8px;
+  }
+  h1{font-size:24px;font-weight:600;margin:0 0 6px;letter-spacing:-.01em;}
+  .sub{color:var(--muted);font-size:14px;margin:0;line-height:1.6;}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+  @media (max-width:640px){.grid{grid-template-columns:1fr;}}
+
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:20px;
+    margin-bottom:20px;
+  }
+  details.panel{padding:0;}
+  details.panel summary{
+    list-style:none;
+    cursor:pointer;
+    padding:18px 20px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    user-select:none;
+  }
+  details.panel summary::-webkit-details-marker{display:none;}
+  details.panel summary h2{margin:0;}
+  details.panel .chevron{
+    color:var(--muted);
+    font-family:var(--mono);
+    font-size:13px;
+    transition:transform .15s;
+    flex-shrink:0;
+    margin-left:12px;
+  }
+  details.panel[open] .chevron{transform:rotate(90deg);}
+  details.panel .panel-body{padding:0 20px 20px;}
+  details.panel summary:hover h2{color:var(--text);}
+  .panel h2{
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    color:var(--muted);
+    margin:0 0 16px;
+    font-weight:600;
+  }
+  .field{margin-bottom:14px;}
+  .field:last-child{margin-bottom:0;}
+  label{
+    display:block;
+    font-size:12px;
+    color:var(--muted);
+    margin-bottom:6px;
+    font-family:var(--mono);
+  }
+  input{
+    width:100%;
+    background:var(--input-bg);
+    border:1px solid var(--border);
+    border-radius:6px;
+    color:var(--text);
+    font-family:var(--mono);
+    font-size:14px;
+    padding:9px 10px;
+    outline:none;
+    transition:border-color .15s;
+  }
+  input:focus{border-color:var(--green);}
+  select{
+    width:100%;
+    background:var(--input-bg);
+    border:1px solid var(--border);
+    border-radius:6px;
+    color:var(--text);
+    font-family:var(--mono);
+    font-size:14px;
+    padding:9px 10px;
+    outline:none;
+    transition:border-color .15s;
+    appearance:none;
+    -webkit-appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%237d8590'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;
+    background-position:right 12px center;
+  }
+  [data-theme="light"] select{
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%235b6472'/%3E%3C/svg%3E");
+  }
+  select:focus{border-color:var(--green);}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+
+  .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+  @media (max-width:640px){.stat-grid{grid-template-columns:1fr 1fr;}}
+  .stat{
+    background:var(--panel2);
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:14px 16px;
+  }
+  .stat .label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;font-family:var(--mono);}
+  .stat .value{font-size:17px;font-weight:600;font-family:var(--mono);}
+  .stat .value.sub-value{font-size:12px;color:var(--muted);font-weight:400;margin-top:2px;}
+  .stat.stat-loss{border-color:var(--stat-loss-border);background:var(--stat-loss-bg);}
+  .stat.stat-loss .value{color:var(--red);}
+  .stat.stat-profit{border-color:var(--stat-profit-border);background:var(--stat-profit-bg);}
+  .stat.stat-profit .value{color:var(--green);}
+
+  .warning{
+    display:none;
+    background:var(--warn-red-bg);
+    border:1px solid var(--warn-red-border);
+    border-radius:8px;
+    padding:14px 16px;
+    margin:20px 0;
+    font-size:13px;
+    line-height:1.6;
+    color:var(--warn-red-text);
+  }
+  .warning.show{display:block;}
+  .warning b{color:var(--red);}
+  .warning.amber{background:var(--warn-amber-bg);border-color:var(--warn-amber-border);color:var(--warn-amber-text);}
+  .warning.amber b{color:var(--amber);}
+
+  table{width:100%;border-collapse:collapse;margin-top:8px;}
+  th,td{padding:12px 10px;text-align:right;font-family:var(--mono);font-size:13px;}
+  th{color:var(--muted);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--border);}
+  th:first-child,td:first-child{text-align:left;}
+  tbody tr{border-bottom:1px solid var(--border);}
+  tbody tr:last-child{border-bottom:none;}
+  .tag{
+    display:inline-block;
+    font-size:10px;
+    padding:2px 7px;
+    border-radius:4px;
+    font-family:var(--mono);
+    letter-spacing:.04em;
+  }
+  .tag-tp{background:var(--tag-tp-bg);color:var(--green);}
+  .tag-sl{background:var(--tag-sl-bg);color:var(--red);}
+  .pnl-pos{color:var(--green);font-weight:600;}
+  .pnl-neg{color:var(--red);font-weight:600;}
+  .idr-line{color:var(--muted);font-size:11px;margin-top:2px;}
+  #compare-rows tr.active-row{background:var(--active-row-bg);}
+  #compare-rows tr.active-row td:first-child{color:var(--green);font-weight:600;}
+  #compare-rows .full-alloc td{color:var(--red);}
+  .compare-usd{color:var(--muted);font-size:11px;margin-top:2px;}
+
+  footer{
+    margin-top:24px;
+    padding-top:20px;
+    border-top:1px solid var(--border);
+    color:var(--muted);
+    font-size:12px;
+    line-height:1.7;
+  }
+</style>
+</head>
+<body data-theme="dark">
+<div class="wrap">
+  <header>
+    <div class="header-text">
+      <p class="eyebrow">Kalkulator &middot; Futures leverage</p>
+      <h1>Hitung untung / rugi posisi leverage</h1>
+      <p class="sub">Masukkan detail sinyal dan modal kamu. Pilih jenis instrumen di bawah (kripto, forex, atau saham) — label dan catatan risiko akan menyesuaikan otomatis. Semua perhitungan posisi dikonversi ke Rupiah pakai kurs yang kamu atur.</p>
+    </div>
+    <div class="theme-toggle">
+      <button type="button" id="theme-dark" class="active">Gelap</button>
+      <button type="button" id="theme-light">Terang</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <details class="panel" open>
+      <summary><h2>Modal &amp; kurs</h2><span class="chevron">&#9656;</span></summary>
+      <div class="panel-body">
+      <div class="field">
+        <label for="instrument">Jenis instrumen</label>
+        <select id="instrument">
+          <option value="kripto">Kripto (Futures)</option>
+          <option value="forex">Forex</option>
+          <option value="saham">Saham (Margin/CFD)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="modal">Modal (Rp)</label>
+        <input type="number" id="modal" value="300000">
+      </div>
+      <div class="field">
+        <label for="kurs" id="kurs-label">Kurs USD → IDR</label>
+        <input type="number" id="kurs" value="17750">
+      </div>
+      <div class="field">
+        <label for="alokasi">Alokasi per posisi (%)</label>
+        <input type="number" id="alokasi" value="1" step="0.1">
+        <p id="alokasi-help" style="font-size:11px;color:var(--muted);margin:6px 0 0;line-height:1.5;"></p>
+      </div>
+      <div class="field">
+        <label for="lev">Leverage (x)</label>
+        <input type="number" id="lev" value="50">
+      </div>
+      </div>
+    </details>
+
+    <details class="panel" open>
+      <summary><h2 id="signal-panel-title">Harga sinyal (USD)</h2><span class="chevron">&#9656;</span></summary>
+      <div class="panel-body">
+      <div class="field">
+        <label for="entry">Entry</label>
+        <input type="number" id="entry" value="0.01320" step="any">
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="tp1">Take profit 1</label>
+          <input type="number" id="tp1" value="0.01380" step="any">
+        </div>
+        <div class="field">
+          <label for="tp2">Take profit 2</label>
+          <input type="number" id="tp2" value="0.01450" step="any">
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="tp3">Take profit 3</label>
+          <input type="number" id="tp3" value="0.01570" step="any">
+        </div>
+        <div class="field">
+          <label for="sl">Stop loss</label>
+          <input type="number" id="sl" value="0.01240" step="any">
+        </div>
+      </div>
+      </div>
+    </details>
+  </div>
+
+  <details class="panel" open>
+    <summary><h2>Ringkasan posisi</h2><span class="chevron">&#9656;</span></summary>
+    <div class="panel-body">
+    <div class="stat-grid">
+      <div class="stat">
+        <div class="label">Margin dipakai</div>
+        <div class="value" id="margin-usd">-</div>
+        <div class="value sub-value" id="margin-idr">-</div>
+      </div>
+      <div class="stat">
+        <div class="label">Ukuran posisi (notional)</div>
+        <div class="value" id="notional-usd">-</div>
+        <div class="value sub-value" id="notional-idr">-</div>
+      </div>
+      <div class="stat">
+        <div class="label">Est. harga liquidation</div>
+        <div class="value" id="liq-price">-</div>
+        <div class="value sub-value" id="liq-price-note">berdasarkan entry &amp; leverage</div>
+      </div>
+    </div>
+
+    <div class="warning" id="instrument-note" style="display:none;"></div>
+
+    <div class="warning show" id="liq-warning">
+      <b id="liq-warning-title">Perhatian leverage</b>
+      <div id="liq-warning-body" style="margin-top:4px;"></div>
+    </div>
+
+    <div class="warning" id="warning">
+      <b>Perhatian:</b> stop loss yang kamu masukkan berada di luar jangkauan aman posisi. Dengan leverage ini, posisi kemungkinan besar sudah <b>liquidated</b> sebelum harga sempat menyentuh stop loss tersebut — artinya margin di posisi ini (bukan seluruh modal kamu) sudah habis duluan. Stop loss di sinyal jadi tidak akan sempat berfungsi.
+    </div>
+
+    <div id="outcome-cards" class="stat-grid" style="margin-top:16px;"></div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Target</th>
+          <th>Harga</th>
+          <th>Perubahan</th>
+          <th>Hasil</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    </div>
+  </details>
+
+  <details class="panel">
+    <summary><h2>Perbandingan alokasi modal</h2><span class="chevron">&#9656;</span></summary>
+    <div class="panel-body">
+    <p class="sub" style="margin-bottom:16px;">Lihat langsung bedanya kalau kamu pakai persentase modal yang berbeda-beda di posisi yang sama.</p>
+    <table id="compare-table">
+      <thead>
+        <tr>
+          <th style="text-align:left;">Alokasi</th>
+          <th>Margin</th>
+          <th>Notional</th>
+          <th>Kalau TP1</th>
+          <th>Kalau SL kena</th>
+        </tr>
+      </thead>
+      <tbody id="compare-rows"></tbody>
+    </table>
+    <p class="sub" style="margin-top:12px;font-size:12px;">Baris hijau = alokasi yang sedang kamu pakai di atas. Baris "100% modal" ditandai merah karena artinya seluruh modal jadi margin di satu posisi ini — kalau kena stop loss atau liquidation, semuanya hilang sekaligus.</p>
+    </div>
+  </details>
+
+  <footer>
+    Kurs USD/IDR berubah tiap saat — angka default di atas hanya perkiraan, sesuaikan dengan kurs real-time sebelum dipakai. Perhitungan ini mengabaikan fee trading dan funding rate, jadi rugi aktual di exchange biasanya sedikit lebih besar dari angka di sini. Ini murni alat bantu hitung, bukan rekomendasi untuk mengikuti sinyal atau membuka posisi.
+  </footer>
+</div>
+
+<script>
+function fmtUSD(n){
+  return '$' + n.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+function fmtIDR(n){
+  return 'Rp ' + Math.round(n).toLocaleString('id-ID');
+}
+function fmtPct(n){
+  return (n>=0?'+':'') + n.toFixed(2) + '%';
+}
+function fmtPrice(n){
+  if (!isFinite(n)) return '-';
+  const a = Math.abs(n);
+  let decimals;
+  if (a >= 1000) decimals = 2;
+  else if (a >= 1) decimals = 2;
+  else if (a >= 0.01) decimals = 4;
+  else if (a >= 0.0001) decimals = 6;
+  else decimals = 8;
+  return n.toLocaleString('en-US', {minimumFractionDigits: decimals, maximumFractionDigits: decimals});
+}
+
+const INSTRUMENTS = {
+  kripto: {
+    panelTitle: 'Harga sinyal (USD)',
+    kursLabel: 'Kurs USD → IDR',
+    priceStep: '0.00001',
+    note: null,
+    defaultKurs: 17750
+  },
+  forex: {
+    panelTitle: 'Harga sinyal (kuotasi pair)',
+    kursLabel: 'Kurs mata uang kuotasi → IDR',
+    priceStep: '0.00001',
+    note: 'Forex: perkiraan harga liquidation di atas pakai rumus sederhana gaya kripto (tanpa maintenance margin). Broker forex nyata biasanya punya "stop-out level" sendiri (sering berhenti otomatis saat margin tersisa 20–50%, bukan tepat 0%), jadi anggap angka liquidation di sini sebagai perkiraan kasar, bukan angka pasti dari broker kamu. Kalau pair kuotasinya bukan USD (misal USD/JPY), sesuaikan kurs manual ke IDR.',
+    defaultKurs: 17750
+  },
+  saham: {
+    panelTitle: 'Harga sinyal (margin/CFD)',
+    kursLabel: 'Kurs mata uang saham → IDR',
+    priceStep: '0.01',
+    note: 'Saham (margin/CFD): leverage saham biasanya jauh lebih rendah (umumnya 2x–4x) karena aturan margin lebih ketat dibanding kripto. Rumus liquidation di sini masih pakai asumsi sederhana gaya kripto — margin call/forced-sell di broker saham sungguhan diatur aturan berbeda dan bisa dipicu lebih awal. Kalau saham dalam Rupiah, isi kurs = 1.',
+    defaultKurs: 17750
+  }
+};
+
+function applyInstrument(){
+  const inst = INSTRUMENTS[document.getElementById('instrument').value];
+  document.getElementById('signal-panel-title').textContent = inst.panelTitle;
+  document.getElementById('kurs-label').textContent = inst.kursLabel;
+  const noteEl = document.getElementById('instrument-note');
+  if (inst.note){
+    noteEl.style.display = 'block';
+    noteEl.innerHTML = '<b>Catatan:</b> ' + inst.note;
+  } else {
+    noteEl.style.display = 'none';
+  }
+  calc();
+}
+
+function calc(){
+  const modalRp = parseFloat(document.getElementById('modal').value) || 0;
+  const kurs = parseFloat(document.getElementById('kurs').value) || 1;
+  const alokasi = parseFloat(document.getElementById('alokasi').value) || 0;
+  const lev = parseFloat(document.getElementById('lev').value) || 1;
+  const entry = parseFloat(document.getElementById('entry').value) || 0;
+  const tp1 = parseFloat(document.getElementById('tp1').value) || 0;
+  const tp2 = parseFloat(document.getElementById('tp2').value) || 0;
+  const tp3 = parseFloat(document.getElementById('tp3').value) || 0;
+  const sl = parseFloat(document.getElementById('sl').value) || 0;
+
+  const modalUsd = modalRp / kurs;
+  const marginUsd = modalUsd * (alokasi/100);
+  const marginRp = marginUsd * kurs;
+  const notionalUsd = marginUsd * lev;
+  const notionalRp = notionalUsd * kurs;
+  const liqPrice = entry * (1 - 1/lev);
+
+  document.getElementById('margin-usd').textContent = fmtUSD(marginUsd);
+  const alokasiHelp = document.getElementById('alokasi-help');
+  if (modalRp > 0){
+    alokasiHelp.innerHTML = `= <b style="color:var(--text);">${fmtIDR(marginRp)}</b> ditaruh di posisi ini, sisa <b style="color:var(--text);">${fmtIDR(modalRp - marginRp)}</b> tetap aman di modal kamu.`;
+  } else {
+    alokasiHelp.textContent = '';
+  }
+  document.getElementById('margin-idr').textContent = fmtIDR(marginRp);
+  document.getElementById('notional-usd').textContent = fmtUSD(notionalUsd);
+  document.getElementById('notional-idr').textContent = fmtIDR(notionalRp);
+  document.getElementById('liq-price').textContent = entry ? fmtPrice(liqPrice) : '-';
+
+  document.getElementById('warning').classList.toggle('show', sl > 0 && entry > 0 && sl < liqPrice);
+
+  const liqWarning = document.getElementById('liq-warning');
+  const liqTitle = document.getElementById('liq-warning-title');
+  const liqBody = document.getElementById('liq-warning-body');
+  if (entry > 0 && lev > 0){
+    const jarakPct = 100 / lev;
+    let level, levelClass;
+    if (lev >= 40){ level = 'Sangat tinggi'; levelClass = ''; }
+    else if (lev >= 15){ level = 'Tinggi'; levelClass = 'amber'; }
+    else { level = 'Sedang'; levelClass = 'amber'; }
+    liqWarning.classList.remove('amber');
+    if (levelClass) liqWarning.classList.add(levelClass);
+    liqTitle.textContent = 'Risiko leverage: ' + level + ' (' + lev + 'x)';
+    liqBody.innerHTML = 'Harga cuma perlu bergerak <b>' + jarakPct.toFixed(2) + '%</b> melawan posisi kamu untuk kena liquidation. Dari entry ' + fmtPrice(entry) + ', posisi akan <b>liquidated di harga ' + fmtPrice(liqPrice) + '</b> — di titik itu margin <b>di posisi ini</b> (' + fmtIDR(marginRp) + ', bukan seluruh modal kamu) habis total.';
+  } else {
+    liqWarning.classList.remove('show');
+  }
+
+  const targets = [
+    {label:'Take profit 1', price: tp1, tag:'tp'},
+    {label:'Take profit 2', price: tp2, tag:'tp'},
+    {label:'Take profit 3', price: tp3, tag:'tp'},
+    {label:'Stop loss', price: sl, tag:'sl'}
+  ];
+
+  function computeOutcome(price, marginOverride){
+    const m = marginOverride !== undefined ? marginOverride : marginUsd;
+    const pctPrice = (price - entry) / entry * 100;
+    const pctMargin = pctPrice * lev;
+    const liquidated = pctMargin <= -100;
+    const pnlUsd = liquidated ? -m : m * (pctMargin/100);
+    return {pctPrice, pnlUsd, pnlRp: pnlUsd * kurs, liquidated};
+  }
+
+  const cards = document.getElementById('outcome-cards');
+  cards.innerHTML = '';
+  if (entry > 0 && sl > 0){
+    const o = computeOutcome(sl);
+    const sisaModal = modalRp + o.pnlRp;
+    const div = document.createElement('div');
+    div.className = 'stat stat-loss';
+    div.innerHTML = `
+      <div class="label">Kalau kena stop loss</div>
+      <div class="value">- ${fmtIDR(Math.abs(o.pnlRp))}</div>
+      <div class="value sub-value">${o.liquidated ? 'margin di posisi ini habis (bukan seluruh modal kamu)' : fmtUSD(Math.abs(o.pnlUsd)) + ' rugi'}</div>
+      <div class="value sub-value" style="margin-top:6px;color:var(--text);">Sisa modal: <b>${fmtIDR(sisaModal)}</b></div>
+    `;
+    cards.appendChild(div);
+  }
+  [{p:tp1,n:'TP1'},{p:tp2,n:'TP2'},{p:tp3,n:'TP3'}].forEach(t => {
+    if (!entry || !t.p) return;
+    const o = computeOutcome(t.p);
+    const modalJadi = modalRp + o.pnlRp;
+    const div = document.createElement('div');
+    div.className = 'stat stat-profit';
+    div.innerHTML = `
+      <div class="label">Kalau ${t.n} tercapai</div>
+      <div class="value">+ ${fmtIDR(o.pnlRp)}</div>
+      <div class="value sub-value">+ ${fmtUSD(o.pnlUsd)}</div>
+      <div class="value sub-value" style="margin-top:6px;color:var(--text);">Modal jadi: <b>${fmtIDR(modalJadi)}</b></div>
+    `;
+    cards.appendChild(div);
+  });
+
+  const rows = document.getElementById('rows');
+  rows.innerHTML = '';
+  targets.forEach(t => {
+    if (!entry || !t.price) return;
+    const o = computeOutcome(t.price);
+    const isProfit = o.pnlUsd >= 0;
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><span class="tag ${t.tag==='tp'?'tag-tp':'tag-sl'}">${t.tag==='tp'?'TP':'SL'}</span> ${t.label}</td>
+      <td>${fmtPrice(t.price)}</td>
+      <td>${fmtPct(o.pctPrice)}</td>
+      <td>
+        <span class="${isProfit?'pnl-pos':'pnl-neg'}">${isProfit?'+':''}${fmtUSD(o.pnlUsd)}${o.liquidated?' (liquidasi)':''}</span>
+        <div class="idr-line">${isProfit?'+':''}${fmtIDR(o.pnlRp)}</div>
+      </td>
+    `;
+    rows.appendChild(tr);
+  });
+
+  const compareBody = document.getElementById('compare-rows');
+  compareBody.innerHTML = '';
+  if (entry > 0){
+    const allocList = [1, 5, 10, 25, 50, 100];
+    if (!allocList.includes(Math.round(alokasi))) allocList.push(alokasi);
+    allocList.sort((a,b) => a-b);
+
+    allocList.forEach(pct => {
+      const m = modalUsd * (pct/100);
+      const n = m * lev;
+
+      let tp1Cell = '<span style="color:var(--muted);">-</span>';
+      if (tp1){
+        const o = computeOutcome(tp1, m);
+        tp1Cell = `<span class="pnl-pos">+${fmtIDR(o.pnlRp)}</span><div class="compare-usd">+${fmtUSD(o.pnlUsd)}</div>`;
+      }
+      let slCell = '<span style="color:var(--muted);">-</span>';
+      if (sl){
+        const o = computeOutcome(sl, m);
+        const sisa = modalRp + o.pnlRp;
+        slCell = `<span class="pnl-neg">-${fmtIDR(Math.abs(o.pnlRp))}</span><div class="compare-usd">${o.liquidated ? 'liquidasi' : '-'+fmtUSD(Math.abs(o.pnlUsd))}</div><div class="compare-usd">sisa modal ${fmtIDR(sisa)}</div>`;
+      }
+
+      const tr2 = document.createElement('tr');
+      if (Math.round(pct) === Math.round(alokasi)) tr2.classList.add('active-row');
+      if (pct === 100) tr2.classList.add('full-alloc');
+      tr2.innerHTML = `
+        <td style="text-align:left;">${pct}% modal</td>
+        <td>${fmtIDR(m*kurs)}</td>
+        <td>${fmtIDR(n*kurs)}</td>
+        <td>${tp1Cell}</td>
+        <td>${slCell}</td>
+      `;
+      compareBody.appendChild(tr2);
+    });
+  }
+}
+
+['modal','kurs','alokasi','lev','entry','tp1','tp2','tp3','sl'].forEach(id => {
+  document.getElementById(id).addEventListener('input', calc);
+});
+document.getElementById('instrument').addEventListener('change', applyInstrument);
+applyInstrument();
+
+function setTheme(theme){
+  document.body.setAttribute('data-theme', theme);
+  document.getElementById('theme-dark').classList.toggle('active', theme === 'dark');
+  document.getElementById('theme-light').classList.toggle('active', theme === 'light');
+}
+document.getElementById('theme-dark').addEventListener('click', () => setTheme('dark'));
+document.getElementById('theme-light').addEventListener('click', () => setTheme('light'));
+</script>
+</body>
+</html>
