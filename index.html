@@ -288,12 +288,31 @@
       </div>
       <div class="field">
         <label for="kurs" id="kurs-label">Kurs USD → IDR</label>
-        <input type="number" id="kurs" value="17750">
+        <input type="number" id="kurs" value="16793.99" step="0.01">
       </div>
       <div class="field">
+        <label for="margin-input-mode">Cara input margin</label>
+        <select id="margin-input-mode">
+          <option value="persen">Alokasi % dari modal</option>
+          <option value="usd">Margin riil (USDT) — nominal manual</option>
+          <option value="rp">Margin riil (Rp) — nominal manual</option>
+        </select>
+        <p style="font-size:11px;color:var(--muted);margin:6px 0 0;line-height:1.5;">Pakai "Margin riil" kalau kamu mau samakan persis dengan margin kecil di posisi Binance kamu (misal $0.31), bukan hasil hitungan persen dari modal.</p>
+      </div>
+      <div class="field" id="field-alokasi">
         <label for="alokasi">Alokasi per posisi (%)</label>
         <input type="number" id="alokasi" value="1" step="0.1">
         <p id="alokasi-help" style="font-size:11px;color:var(--muted);margin:6px 0 0;line-height:1.5;"></p>
+      </div>
+      <div class="field" id="field-margin-usd" style="display:none;">
+        <label for="margin-manual-usd">Margin riil posisi (USDT)</label>
+        <input type="number" id="margin-manual-usd" value="0.31" step="0.01">
+        <p id="margin-usd-help" style="font-size:11px;color:var(--muted);margin:6px 0 0;line-height:1.5;"></p>
+      </div>
+      <div class="field" id="field-margin-rp" style="display:none;">
+        <label for="margin-manual-rp">Margin riil posisi (Rp)</label>
+        <input type="number" id="margin-manual-rp" value="5200" step="1">
+        <p id="margin-rp-help" style="font-size:11px;color:var(--muted);margin:6px 0 0;line-height:1.5;"></p>
       </div>
       <div class="field">
         <label for="lev">Leverage (x)</label>
@@ -309,6 +328,7 @@
       </div>
       </div>
     </details>
+
 
     <details class="panel" open>
       <summary><h2 id="signal-panel-title">Harga sinyal (USD)</h2><span class="chevron">&#9656;</span></summary>
@@ -485,9 +505,18 @@ function calc(){
   const tp3 = parseFloat(document.getElementById('tp3').value) || 0;
   const sl = parseFloat(document.getElementById('sl').value) || 0;
   const marginMode = document.getElementById('margin-mode').value;
+  const marginInputMode = document.getElementById('margin-input-mode').value;
 
   const modalUsd = modalRp / kurs;
-  const marginUsd = modalUsd * (alokasi/100);
+
+  let marginUsd;
+  if (marginInputMode === 'usd'){
+    marginUsd = parseFloat(document.getElementById('margin-manual-usd').value) || 0;
+  } else if (marginInputMode === 'rp'){
+    marginUsd = (parseFloat(document.getElementById('margin-manual-rp').value) || 0) / kurs;
+  } else {
+    marginUsd = modalUsd * (alokasi/100);
+  }
   const marginRp = marginUsd * kurs;
   const notionalUsd = marginUsd * lev;
   const notionalRp = notionalUsd * kurs;
@@ -500,11 +529,20 @@ function calc(){
   const liqUnreachable = liqFraction >= 1;
 
   document.getElementById('margin-usd').textContent = fmtUSD(marginUsd);
+
+  // Field bantuan yang berubah tergantung mode input margin
   const alokasiHelp = document.getElementById('alokasi-help');
+  const marginUsdHelp = document.getElementById('margin-usd-help');
+  const marginRpHelp = document.getElementById('margin-rp-help');
   if (modalRp > 0){
+    const efektifPct = modalUsd > 0 ? (marginUsd / modalUsd * 100) : 0;
     alokasiHelp.innerHTML = `= <b style="color:var(--text);">${fmtIDR(marginRp)}</b> ditaruh di posisi ini, sisa <b style="color:var(--text);">${fmtIDR(modalRp - marginRp)}</b> tetap aman di modal kamu.`;
+    marginUsdHelp.innerHTML = `Setara <b style="color:var(--text);">${fmtIDR(marginRp)}</b>, atau <b style="color:var(--text);">${efektifPct.toFixed(3)}%</b> dari modal kamu.`;
+    marginRpHelp.innerHTML = `Setara <b style="color:var(--text);">${fmtUSD(marginUsd)}</b>, atau <b style="color:var(--text);">${efektifPct.toFixed(3)}%</b> dari modal kamu.`;
   } else {
     alokasiHelp.textContent = '';
+    marginUsdHelp.textContent = '';
+    marginRpHelp.textContent = '';
   }
   document.getElementById('margin-idr').textContent = fmtIDR(marginRp);
   document.getElementById('notional-usd').textContent = fmtUSD(notionalUsd);
@@ -654,11 +692,21 @@ function calc(){
   }
 }
 
-['modal','kurs','alokasi','lev','entry','tp1','tp2','tp3','sl'].forEach(id => {
+['modal','kurs','alokasi','lev','entry','tp1','tp2','tp3','sl','margin-manual-usd','margin-manual-rp'].forEach(id => {
   document.getElementById(id).addEventListener('input', calc);
 });
 document.getElementById('instrument').addEventListener('change', applyInstrument);
 document.getElementById('margin-mode').addEventListener('change', calc);
+
+function applyMarginInputMode(){
+  const mode = document.getElementById('margin-input-mode').value;
+  document.getElementById('field-alokasi').style.display = mode === 'persen' ? 'block' : 'none';
+  document.getElementById('field-margin-usd').style.display = mode === 'usd' ? 'block' : 'none';
+  document.getElementById('field-margin-rp').style.display = mode === 'rp' ? 'block' : 'none';
+  calc();
+}
+document.getElementById('margin-input-mode').addEventListener('change', applyMarginInputMode);
+applyMarginInputMode();
 applyInstrument();
 
 function setTheme(theme){
