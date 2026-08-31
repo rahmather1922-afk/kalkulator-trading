@@ -334,6 +334,13 @@
       <summary><h2 id="signal-panel-title">Harga sinyal (USD)</h2><span class="chevron">&#9656;</span></summary>
       <div class="panel-body">
       <div class="field">
+        <label for="arah">Arah posisi</label>
+        <select id="arah">
+          <option value="long">Long (Buy)</option>
+          <option value="short">Short (Sell)</option>
+        </select>
+      </div>
+      <div class="field">
         <label for="entry">Entry</label>
         <input type="number" id="entry" value="0.01320" step="any">
       </div>
@@ -362,7 +369,7 @@
   </div>
 
   <details class="panel" open>
-    <summary><h2>Ringkasan posisi</h2><span class="chevron">&#9656;</span></summary>
+    <summary><h2 id="ringkasan-title">Ringkasan posisi</h2><span class="chevron">&#9656;</span></summary>
     <div class="panel-body">
     <div class="stat-grid">
       <div class="stat">
@@ -506,6 +513,8 @@ function calc(){
   const sl = parseFloat(document.getElementById('sl').value) || 0;
   const marginMode = document.getElementById('margin-mode').value;
   const marginInputMode = document.getElementById('margin-input-mode').value;
+  const arah = document.getElementById('arah').value; // 'long' atau 'short'
+  const dir = arah === 'short' ? -1 : 1;
 
   const modalUsd = modalRp / kurs;
 
@@ -525,10 +534,12 @@ function calc(){
   // Isolated: dibatasi cuma margin posisi ini. Cross: bisa "menyedot" seluruh modal.
   const cap = marginMode === 'cross' ? modalUsd : marginUsd;
   const liqFraction = (marginUsd > 0 && lev > 0) ? cap / (marginUsd * lev) : 1;
-  const liqPrice = entry * (1 - liqFraction);
+  // Long: liquidated kalau harga TURUN. Short: liquidated kalau harga NAIK.
+  const liqPrice = entry * (1 - dir * liqFraction);
   const liqUnreachable = liqFraction >= 1;
 
   document.getElementById('margin-usd').textContent = fmtUSD(marginUsd);
+  document.getElementById('ringkasan-title').textContent = 'Ringkasan posisi (' + (dir === 1 ? 'Long' : 'Short') + ')';
 
   // Field bantuan yang berubah tergantung mode input margin
   const alokasiHelp = document.getElementById('alokasi-help');
@@ -560,7 +571,7 @@ function calc(){
     ? 'dengan Cross, seluruh modal jadi backstop — hampir tidak akan ke-liquidate oleh SL wajar'
     : 'berdasarkan entry, leverage & mode margin';
 
-  document.getElementById('warning').classList.toggle('show', sl > 0 && entry > 0 && !liqUnreachable && sl < liqPrice);
+  document.getElementById('warning').classList.toggle('show', sl > 0 && entry > 0 && !liqUnreachable && (dir === 1 ? sl < liqPrice : sl > liqPrice));
 
   const liqWarning = document.getElementById('liq-warning');
   const liqTitle = document.getElementById('liq-warning-title');
@@ -572,12 +583,14 @@ function calc(){
     else { level = 'Sedang'; levelClass = 'amber'; }
     liqWarning.classList.remove('amber');
     if (levelClass) liqWarning.classList.add(levelClass);
-    liqTitle.textContent = 'Risiko leverage: ' + level + ' (' + lev + 'x, ' + (marginMode==='cross'?'Cross':'Isolated') + ')';
+    const arahLabel = dir === 1 ? 'Long' : 'Short';
+    const arahGerak = dir === 1 ? 'turun' : 'naik';
+    liqTitle.textContent = 'Risiko leverage: ' + level + ' (' + lev + 'x, ' + arahLabel + ', ' + (marginMode==='cross'?'Cross':'Isolated') + ')';
     if (liqUnreachable){
-      liqBody.innerHTML = 'Dengan mode <b>Cross</b> dan alokasi sekecil ini, seluruh modal kamu (' + fmtIDR(modalRp) + ') jadi jaminan cadangan — posisi hampir tidak akan ke-liquidate oleh pergerakan harga yang wajar. Tapi ini <b>bukan berarti aman</b>: kalau harga terus melawan tanpa henti, seluruh modal kamu bisa habis pelan-pelan sebelum liquidation "resmi" terjadi. Tetap pasang SL supaya kerugian terbatas.';
+      liqBody.innerHTML = 'Dengan mode <b>Cross</b> dan alokasi sekecil ini, seluruh modal kamu (' + fmtIDR(modalRp) + ') jadi jaminan cadangan — posisi ' + arahLabel + ' hampir tidak akan ke-liquidate oleh pergerakan harga yang wajar. Tapi ini <b>bukan berarti aman</b>: kalau harga terus melawan tanpa henti, seluruh modal kamu bisa habis pelan-pelan sebelum liquidation "resmi" terjadi. Tetap pasang SL supaya kerugian terbatas.';
     } else {
       const jarakPct = liqFraction * 100;
-      liqBody.innerHTML = 'Harga cuma perlu bergerak <b>' + jarakPct.toFixed(2) + '%</b> melawan posisi kamu untuk kena liquidation. Dari entry ' + fmtPrice(entry) + ', posisi akan <b>liquidated di harga ' + fmtPrice(liqPrice) + '</b> — di titik itu ' + (marginMode==='cross' ? '<b>seluruh modal kamu</b> (' + fmtIDR(modalRp) + ', bukan cuma margin posisi ini)' : 'margin <b>di posisi ini</b> (' + fmtIDR(marginRp) + ', bukan seluruh modal kamu)') + ' habis total.';
+      liqBody.innerHTML = 'Posisi <b>' + arahLabel + '</b> ini liquidated kalau harga <b>' + arahGerak + ' ' + jarakPct.toFixed(2) + '%</b> dari entry. Dari entry ' + fmtPrice(entry) + ', posisi akan <b>liquidated di harga ' + fmtPrice(liqPrice) + '</b> — di titik itu ' + (marginMode==='cross' ? '<b>seluruh modal kamu</b> (' + fmtIDR(modalRp) + ', bukan cuma margin posisi ini)' : 'margin <b>di posisi ini</b> (' + fmtIDR(marginRp) + ', bukan seluruh modal kamu)') + ' habis total.';
     }
   } else {
     liqWarning.classList.remove('show');
@@ -593,15 +606,15 @@ function calc(){
   function computeOutcome(price, marginOverride){
     const m = marginOverride !== undefined ? marginOverride : marginUsd;
     const thisCap = marginMode === 'cross' ? modalUsd : m;
-    const pctPrice = (price - entry) / entry * 100;
-    const pctMargin = pctPrice * lev;
+    const rawPctPrice = (price - entry) / entry * 100;
+    const pctMargin = dir * rawPctPrice * lev;
     let pnlUsd = m * (pctMargin/100);
     let liquidated = false;
     if (pnlUsd <= -thisCap){
       pnlUsd = -thisCap;
       liquidated = true;
     }
-    return {pctPrice, pnlUsd, pnlRp: pnlUsd * kurs, liquidated};
+    return {pctPrice: rawPctPrice, pnlUsd, pnlRp: pnlUsd * kurs, liquidated};
   }
 
   const cards = document.getElementById('outcome-cards');
@@ -697,6 +710,7 @@ function calc(){
 });
 document.getElementById('instrument').addEventListener('change', applyInstrument);
 document.getElementById('margin-mode').addEventListener('change', calc);
+document.getElementById('arah').addEventListener('change', calc);
 
 function applyMarginInputMode(){
   const mode = document.getElementById('margin-input-mode').value;
