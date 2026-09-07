@@ -254,6 +254,60 @@
     font-size:12px;
     line-height:1.7;
   }
+
+  .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  #positions-table{min-width:760px;}
+  #positions-table td, #positions-table th{padding:8px 6px;}
+  .table-input{
+    width:78px !important;
+    padding:7px 8px !important;
+    font-size:12px !important;
+  }
+  .table-input.symbol-input{width:92px !important;text-align:left;}
+  .table-select{
+    width:76px !important;
+    padding:7px 4px !important;
+    font-size:12px !important;
+    background-position:right 8px center;
+  }
+  #positions-table td:first-child{text-align:left;}
+  .pnl-cell{min-width:96px;}
+  .status-tag-cell{min-width:70px;}
+  .row-remove-cell{width:36px;}
+  .btn-remove{
+    background:transparent;
+    border:1px solid var(--border);
+    color:var(--muted);
+    border-radius:6px;
+    cursor:pointer;
+    padding:5px 9px;
+    font-size:12px;
+    font-family:var(--mono);
+    transition:border-color .15s,color .15s;
+  }
+  .btn-remove:hover{color:var(--red);border-color:var(--red);}
+  .btn-add{
+    margin-top:12px;
+    background:var(--panel2);
+    border:1px solid var(--border);
+    color:var(--text);
+    border-radius:6px;
+    padding:9px 16px;
+    font-size:13px;
+    font-family:var(--mono);
+    cursor:pointer;
+    transition:border-color .15s,color .15s;
+  }
+  .btn-add:hover{border-color:var(--green);color:var(--green);}
+  .risk-verdict{
+    font-family:var(--mono);
+    font-size:13px;
+    font-weight:600;
+    margin:12px 0 0;
+  }
+  .risk-verdict.ok{color:var(--green);}
+  .risk-verdict.amber{color:var(--amber);}
+  .risk-verdict.bad{color:var(--red);}
 </style>
 </head>
 <body data-theme="dark">
@@ -433,6 +487,112 @@
       <tbody id="compare-rows"></tbody>
     </table>
     <p class="sub" style="margin-top:12px;font-size:12px;">Baris hijau = alokasi yang sedang kamu pakai di atas. Baris "100% modal" ditandai merah karena artinya seluruh modal jadi margin di satu posisi ini — kalau kena stop loss atau liquidation, semuanya hilang sekaligus.</p>
+    </div>
+  </details>
+
+  <details class="panel" open>
+    <summary><h2>Total posisi terbuka (semua posisi jalan)</h2><span class="chevron">&#9656;</span></summary>
+    <div class="panel-body">
+    <p class="sub" style="margin-bottom:16px;">Catat SEMUA posisi yang masih terbuka di exchange kamu sekarang, biar kelihatan total untung/rugi gabungannya — supaya nggak "nafsu" buka posisi baru pas lagi rugi. Baris contoh sudah diisi, silakan edit atau hapus.</p>
+
+    <div class="table-scroll">
+    <table id="positions-table">
+      <thead>
+        <tr>
+          <th style="text-align:left;">Symbol</th>
+          <th>Arah</th>
+          <th>Leverage</th>
+          <th>Harga Masuk</th>
+          <th>Harga Mark</th>
+          <th>Volume</th>
+          <th>Margin (USDT)</th>
+          <th>PNL (ROI%)</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="positions-rows"></tbody>
+    </table>
+    </div>
+    <button type="button" class="btn-add" id="add-position-btn">+ Tambah posisi</button>
+
+    <div class="stat-grid" style="margin-top:20px;">
+      <div class="stat">
+        <div class="label">Jumlah posisi terbuka</div>
+        <div class="value" id="pos-count">0</div>
+      </div>
+      <div class="stat">
+        <div class="label">Total margin terpakai</div>
+        <div class="value" id="pos-total-margin-usd">-</div>
+        <div class="value sub-value" id="pos-total-margin-idr">-</div>
+      </div>
+      <div class="stat" id="pos-total-pnl-box">
+        <div class="label">Total PNL (semua posisi)</div>
+        <div class="value" id="pos-total-pnl-usd">-</div>
+        <div class="value sub-value" id="pos-total-pnl-idr">-</div>
+      </div>
+    </div>
+
+    <div class="warning" id="pos-risk-warning" style="margin-top:16px;">
+      <b id="pos-risk-warning-title">Perhatian risiko</b>
+      <div id="pos-risk-warning-body" style="margin-top:4px;"></div>
+    </div>
+
+    <div class="row2" style="margin-top:16px;">
+      <div class="field">
+        <label for="pos-equity-rp">Saldo akun / equity sekarang (Rp)</label>
+        <input type="number" id="pos-equity-rp" value="300000">
+      </div>
+      <div class="field">
+        <label for="pos-max-risk-pct">Batas risiko harian (%) — saran umum 1–3%</label>
+        <input type="number" id="pos-max-risk-pct" value="2" step="0.1">
+      </div>
+    </div>
+    <p class="risk-verdict" id="pos-risk-verdict">-</p>
+    <p class="sub" style="margin-top:10px;font-size:12px;">"Harga Mark" = harga pasar posisi itu saat ini (bukan harga masuk/entry) — lihat langsung di kolom posisi terbuka exchange kamu dan update tiap kali mau cek. Nama kolom di tabel ini sengaja disamakan dengan istilah di Binance (Harga Masuk, Harga Mark, Volume, PNL/ROI%) biar kamu tinggal salin angkanya langsung. Angka di sini tidak ikut menghitung fee &amp; funding rate, jadi rugi aktual di exchange biasanya sedikit lebih besar.</p>
+    </div>
+  </details>
+
+  <details class="panel" open>
+    <summary><h2>Riwayat &amp; akumulasi total (dari posisi pertama sampai sekarang)</h2><span class="chevron">&#9656;</span></summary>
+    <div class="panel-body">
+    <p class="sub" style="margin-bottom:16px;">Tiap kali kamu tutup posisi (menang atau kalah), tambah baris di bawah dan salin nilai <b>"Laba Rugi yang Terealisasi (USDT)"</b> dari riwayat posisi Binance kamu. Ini menjumlahkan performa kamu dari <b>posisi pertama sampai sekarang</b> — jawaban paling jujur soal kamu beneran untung atau rugi secara total, bukan cuma dari satu posisi.</p>
+
+    <div class="table-scroll">
+    <table id="history-table">
+      <thead>
+        <tr>
+          <th style="text-align:left;">Symbol</th>
+          <th>Arah</th>
+          <th>Leverage</th>
+          <th>Laba Rugi yang Terealisasi (USDT)</th>
+          <th>ROI</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="history-rows"></tbody>
+    </table>
+    </div>
+    <button type="button" class="btn-add" id="add-history-btn">+ Tambah riwayat posisi</button>
+
+    <div class="stat-grid" style="margin-top:20px;">
+      <div class="stat">
+        <div class="label">Jumlah posisi tercatat</div>
+        <div class="value" id="hist-count">0</div>
+      </div>
+      <div class="stat" id="hist-total-box">
+        <div class="label">Total akumulasi realized PNL</div>
+        <div class="value" id="hist-total-usd">-</div>
+        <div class="value sub-value" id="hist-total-idr">-</div>
+      </div>
+      <div class="stat" id="grand-total-box">
+        <div class="label">Total keseluruhan (terbuka + riwayat)</div>
+        <div class="value" id="grand-total-usd">-</div>
+        <div class="value sub-value" id="grand-total-idr">-</div>
+      </div>
+    </div>
+    <p class="risk-verdict" id="hist-verdict">-</p>
+    <p class="sub" style="margin-top:10px;font-size:12px;">"Laba Rugi yang Terealisasi (USDT)" dan "ROI" disamakan dengan label di riwayat posisi Binance kamu — tinggal salin-tempel angkanya apa adanya, termasuk tanda minus dan simbol %. "Total keseluruhan" di atas menggabungkan PNL posisi yang <i>masih terbuka</i> (dari tabel sebelumnya) dengan akumulasi PNL yang <i>sudah direalisasikan</i> di sini.</p>
     </div>
   </details>
 
@@ -730,6 +890,272 @@ function setTheme(theme){
 }
 document.getElementById('theme-dark').addEventListener('click', () => setTheme('dark'));
 document.getElementById('theme-light').addEventListener('click', () => setTheme('light'));
+
+/* ================= TOTAL POSISI TERBUKA ================= */
+let positions = [
+  {id: 1, symbol: 'BTCUSDT', side: 'long', lev: 20, entry: 79800, mark: 79900.6, qty: 0.05, margin: 200}
+];
+let positionIdSeq = 2;
+
+let tradeHistory = [
+  {id: 1, symbol: 'UAIUSDT', side: 'long', lev: 50, pnl: -2.15, roi: '-82,78%'}
+];
+let historyIdSeq = 2;
+
+function getKurs(){
+  return parseFloat(document.getElementById('kurs').value) || 1;
+}
+
+function calcPositionPNL(p){
+  const dir = p.side === 'short' ? -1 : 1;
+  const pnlUsd = dir * (p.mark - p.entry) * p.qty;
+  const roi = p.margin > 0 ? pnlUsd / p.margin : 0;
+  const notionalUsd = p.qty * p.mark;
+  return {pnlUsd, roi, notionalUsd};
+}
+
+function addPosition(){
+  positions.push({id: positionIdSeq++, symbol:'', side:'long', lev:10, entry:0, mark:0, qty:0, margin:0});
+  renderPositions();
+}
+function removePosition(id){
+  positions = positions.filter(p => p.id !== id);
+  renderPositions();
+}
+function onPositionInput(id, field, value){
+  const p = positions.find(p => p.id === id);
+  if (!p) return;
+  if (field === 'symbol' || field === 'side'){
+    p[field] = value;
+  } else {
+    p[field] = parseFloat(value);
+    if (isNaN(p[field])) p[field] = 0;
+  }
+  recomputeRow(id);
+  updatePositionsSummary();
+}
+
+function recomputeRow(id){
+  const p = positions.find(p => p.id === id);
+  if (!p) return;
+  const {pnlUsd, roi} = calcPositionPNL(p);
+  const kurs = getKurs();
+  const pnlCell = document.getElementById('pos-pnl-' + id);
+  const statusCell = document.getElementById('pos-status-' + id);
+  if (!pnlCell || !statusCell) return;
+
+  const isProfit = pnlUsd > 0;
+  const isLoss = pnlUsd < 0;
+  pnlCell.innerHTML = (p.entry && p.mark && p.qty)
+    ? `<span class="${isProfit ? 'pnl-pos' : (isLoss ? 'pnl-neg' : '')}">${isProfit ? '+' : ''}${fmtUSD(pnlUsd)}</span>
+       <div class="idr-line">${isProfit ? '+' : ''}${fmtIDR(pnlUsd * kurs)} &middot; ROI ${fmtPct(roi * 100)}</div>`
+    : '<span style="color:var(--muted);">-</span>';
+
+  statusCell.innerHTML = (p.entry && p.mark && p.qty)
+    ? (isProfit
+        ? '<span class="tag tag-tp">UNTUNG</span>'
+        : (isLoss ? '<span class="tag tag-sl">RUGI</span>' : '<span class="tag" style="background:var(--panel2);color:var(--muted);">BEP</span>'))
+    : '<span style="color:var(--muted);">-</span>';
+}
+
+function renderPositions(){
+  const tbody = document.getElementById('positions-rows');
+  tbody.innerHTML = '';
+  positions.forEach(p => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><input type="text" class="table-input symbol-input" value="${p.symbol}" placeholder="BTCUSDT"
+            oninput="onPositionInput(${p.id}, 'symbol', this.value)"></td>
+      <td>
+        <select class="table-select" onchange="onPositionInput(${p.id}, 'side', this.value)">
+          <option value="long" ${p.side === 'long' ? 'selected' : ''}>Long</option>
+          <option value="short" ${p.side === 'short' ? 'selected' : ''}>Short</option>
+        </select>
+      </td>
+      <td><input type="number" class="table-input" value="${p.lev}"
+            oninput="onPositionInput(${p.id}, 'lev', this.value)"></td>
+      <td><input type="number" class="table-input" value="${p.entry}" step="any"
+            oninput="onPositionInput(${p.id}, 'entry', this.value)"></td>
+      <td><input type="number" class="table-input" value="${p.mark}" step="any"
+            oninput="onPositionInput(${p.id}, 'mark', this.value)"></td>
+      <td><input type="number" class="table-input" value="${p.qty}" step="any"
+            oninput="onPositionInput(${p.id}, 'qty', this.value)"></td>
+      <td><input type="number" class="table-input" value="${p.margin}" step="any"
+            oninput="onPositionInput(${p.id}, 'margin', this.value)"></td>
+      <td class="pnl-cell" id="pos-pnl-${p.id}"></td>
+      <td class="status-tag-cell" id="pos-status-${p.id}"></td>
+      <td class="row-remove-cell"><button type="button" class="btn-remove" onclick="removePosition(${p.id})" title="Hapus posisi">&times;</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+  positions.forEach(p => recomputeRow(p.id));
+  updatePositionsSummary();
+}
+
+function updatePositionsSummary(){
+  const kurs = getKurs();
+  const validPositions = positions.filter(p => p.entry && p.mark && p.qty);
+  let totalMargin = 0, totalPnl = 0;
+  positions.forEach(p => { totalMargin += (p.margin || 0); });
+  validPositions.forEach(p => { totalPnl += calcPositionPNL(p).pnlUsd; });
+
+  document.getElementById('pos-count').textContent = positions.length;
+  document.getElementById('pos-total-margin-usd').textContent = fmtUSD(totalMargin);
+  document.getElementById('pos-total-margin-idr').textContent = fmtIDR(totalMargin * kurs);
+
+  const pnlUsdEl = document.getElementById('pos-total-pnl-usd');
+  const pnlIdrEl = document.getElementById('pos-total-pnl-idr');
+  const pnlBox = document.getElementById('pos-total-pnl-box');
+  pnlUsdEl.textContent = (totalPnl >= 0 ? '+' : '') + fmtUSD(totalPnl);
+  pnlIdrEl.textContent = (totalPnl >= 0 ? '+' : '') + fmtIDR(totalPnl * kurs);
+  pnlBox.classList.remove('stat-profit', 'stat-loss');
+  if (totalPnl > 0) pnlBox.classList.add('stat-profit');
+  else if (totalPnl < 0) pnlBox.classList.add('stat-loss');
+  // Risk check vs equity
+  const equityRp = parseFloat(document.getElementById('pos-equity-rp').value) || 0;
+  const maxRiskPct = parseFloat(document.getElementById('pos-max-risk-pct').value) || 0;
+  const totalPnlRp = totalPnl * kurs;
+  const verdictEl = document.getElementById('pos-risk-verdict');
+  const warnBox = document.getElementById('pos-risk-warning');
+  const warnTitle = document.getElementById('pos-risk-warning-title');
+  const warnBody = document.getElementById('pos-risk-warning-body');
+
+  if (equityRp <= 0){
+    verdictEl.textContent = 'Isi saldo akun kamu dulu buat lihat status risiko.';
+    verdictEl.className = 'risk-verdict';
+    warnBox.classList.remove('show', 'amber');
+  } else {
+    const riskPct = (totalPnlRp / equityRp) * 100; // negatif kalau rugi
+    if (totalPnlRp < 0 && Math.abs(riskPct) >= maxRiskPct){
+      verdictEl.textContent = `Rugi berjalan sudah ${Math.abs(riskPct).toFixed(2)}% dari saldo — melebihi batas risiko harian (${maxRiskPct}%).`;
+      verdictEl.className = 'risk-verdict bad';
+      warnBox.classList.add('show');
+      warnBox.classList.remove('amber');
+      warnTitle.textContent = 'Melebihi batas risiko harian — stop & evaluasi';
+      warnBody.innerHTML = `Total rugi berjalan kamu (<b>${fmtIDR(Math.abs(totalPnlRp))}</b>) sudah lebih besar dari batas risiko harian yang kamu tetapkan (<b>${maxRiskPct}%</b> dari saldo). Ini sinyal buat berhenti buka posisi baru dulu hari ini, dan evaluasi ulang posisi yang masih terbuka — jangan nambah posisi buat "balikin" kerugian.`;
+    } else if (totalPnlRp < 0){
+      verdictEl.textContent = `Rugi berjalan ${Math.abs(riskPct).toFixed(2)}% dari saldo — masih dalam batas (${maxRiskPct}%), tapi tetap waspada.`;
+      verdictEl.className = 'risk-verdict amber';
+      warnBox.classList.add('show', 'amber');
+      warnTitle.textContent = 'Masih dalam batas, tetap waspada';
+      warnBody.innerHTML = `Rugi berjalan kamu sekarang <b>${fmtIDR(Math.abs(totalPnlRp))}</b> (${Math.abs(riskPct).toFixed(2)}% dari saldo), masih di bawah batas <b>${maxRiskPct}%</b>. Kalau nambah rugi lagi, pertimbangkan berhenti trading buat hari ini.`;
+    } else {
+      verdictEl.textContent = `Posisi terbuka kamu sekarang untung ${riskPct.toFixed(2)}% dari saldo. Aman.`;
+      verdictEl.className = 'risk-verdict ok';
+      warnBox.classList.remove('show', 'amber');
+    }
+  }
+  updateGrandTotal();
+}
+
+document.getElementById('add-position-btn').addEventListener('click', addPosition);
+document.getElementById('pos-equity-rp').addEventListener('input', updatePositionsSummary);
+document.getElementById('pos-max-risk-pct').addEventListener('input', updatePositionsSummary);
+document.getElementById('kurs').addEventListener('input', () => { positions.forEach(p => recomputeRow(p.id)); updatePositionsSummary(); updateHistorySummary(); });
+
+renderPositions();
+
+/* ================= RIWAYAT & AKUMULASI TOTAL ================= */
+function addHistory(){
+  tradeHistory.push({id: historyIdSeq++, symbol:'', side:'long', lev:10, pnl:0, roi:''});
+  renderHistory();
+}
+function removeHistory(id){
+  tradeHistory = tradeHistory.filter(h => h.id !== id);
+  renderHistory();
+}
+function onHistoryInput(id, field, value){
+  const h = tradeHistory.find(h => h.id === id);
+  if (!h) return;
+  if (field === 'symbol' || field === 'side' || field === 'roi'){
+    h[field] = value;
+  } else {
+    h[field] = parseFloat(value);
+    if (isNaN(h[field])) h[field] = 0;
+  }
+  updateHistorySummary();
+}
+
+function renderHistory(){
+  const tbody = document.getElementById('history-rows');
+  tbody.innerHTML = '';
+  tradeHistory.forEach(h => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><input type="text" class="table-input symbol-input" value="${h.symbol}" placeholder="UAIUSDT"
+            oninput="onHistoryInput(${h.id}, 'symbol', this.value)"></td>
+      <td>
+        <select class="table-select" onchange="onHistoryInput(${h.id}, 'side', this.value)">
+          <option value="long" ${h.side === 'long' ? 'selected' : ''}>Long</option>
+          <option value="short" ${h.side === 'short' ? 'selected' : ''}>Short</option>
+        </select>
+      </td>
+      <td><input type="number" class="table-input" value="${h.lev}"
+            oninput="onHistoryInput(${h.id}, 'lev', this.value)"></td>
+      <td><input type="number" class="table-input" value="${h.pnl}" step="any"
+            oninput="onHistoryInput(${h.id}, 'pnl', this.value)"></td>
+      <td><input type="text" class="table-input" value="${h.roi}" placeholder="-82,78%"
+            oninput="onHistoryInput(${h.id}, 'roi', this.value)"></td>
+      <td class="row-remove-cell"><button type="button" class="btn-remove" onclick="removeHistory(${h.id})" title="Hapus riwayat">&times;</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+  updateHistorySummary();
+}
+
+function updateHistorySummary(){
+  const kurs = getKurs();
+  let total = 0;
+  tradeHistory.forEach(h => { total += (h.pnl || 0); });
+
+  document.getElementById('hist-count').textContent = tradeHistory.length;
+  const totalBox = document.getElementById('hist-total-box');
+  const totalUsdEl = document.getElementById('hist-total-usd');
+  const totalIdrEl = document.getElementById('hist-total-idr');
+  totalUsdEl.textContent = (total >= 0 ? '+' : '') + fmtUSD(total);
+  totalIdrEl.textContent = (total >= 0 ? '+' : '') + fmtIDR(total * kurs);
+  totalBox.classList.remove('stat-profit', 'stat-loss');
+  if (total > 0) totalBox.classList.add('stat-profit');
+  else if (total < 0) totalBox.classList.add('stat-loss');
+
+  const verdictEl = document.getElementById('hist-verdict');
+  if (tradeHistory.length === 0){
+    verdictEl.textContent = '-';
+    verdictEl.className = 'risk-verdict';
+  } else if (total > 0){
+    verdictEl.textContent = `Dari ${tradeHistory.length} posisi yang sudah ditutup, akumulasi kamu UNTUNG ${fmtUSD(total)} (${fmtIDR(total * kurs)}) sejak posisi pertama.`;
+    verdictEl.className = 'risk-verdict ok';
+  } else if (total < 0){
+    verdictEl.textContent = `Dari ${tradeHistory.length} posisi yang sudah ditutup, akumulasi kamu RUGI ${fmtUSD(Math.abs(total))} (${fmtIDR(Math.abs(total) * kurs)}) sejak posisi pertama.`;
+    verdictEl.className = 'risk-verdict bad';
+  } else {
+    verdictEl.textContent = `Dari ${tradeHistory.length} posisi yang sudah ditutup, akumulasi kamu impas (breakeven).`;
+    verdictEl.className = 'risk-verdict amber';
+  }
+
+  updateGrandTotal();
+}
+
+function updateGrandTotal(){
+  const kurs = getKurs();
+  const openTotal = positions
+    .filter(p => p.entry && p.mark && p.qty)
+    .reduce((s, p) => s + calcPositionPNL(p).pnlUsd, 0);
+  const histTotal = tradeHistory.reduce((s, h) => s + (h.pnl || 0), 0);
+  const grand = openTotal + histTotal;
+
+  const grandBox = document.getElementById('grand-total-box');
+  if (!grandBox) return;
+  document.getElementById('grand-total-usd').textContent = (grand >= 0 ? '+' : '') + fmtUSD(grand);
+  document.getElementById('grand-total-idr').textContent = (grand >= 0 ? '+' : '') + fmtIDR(grand * kurs);
+  grandBox.classList.remove('stat-profit', 'stat-loss');
+  if (grand > 0) grandBox.classList.add('stat-profit');
+  else if (grand < 0) grandBox.classList.add('stat-loss');
+}
+
+document.getElementById('add-history-btn').addEventListener('click', addHistory);
+renderHistory();
+
 </script>
 </body>
 </html>
