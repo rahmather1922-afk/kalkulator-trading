@@ -3,1159 +3,1832 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kalkulator Trading Leverage — USD/IDR</title>
+<title>Kalkulator Signal Trading Futures — USDT/IDR</title>
 <style>
   :root{
-    --bg:#0a0d12;
-    --panel:#12161d;
-    --panel2:#171c25;
-    --border:#232a35;
-    --text:#e6e9ef;
-    --muted:#7d8590;
-    --green:#00d97e;
-    --red:#ff5c5c;
-    --amber:#ffb020;
-    --input-bg:#0a0d12;
-    --warn-red-bg:rgba(255,92,92,.08);
-    --warn-red-border:rgba(255,92,92,.35);
-    --warn-red-text:#ffb3b3;
-    --warn-amber-bg:rgba(255,176,32,.08);
-    --warn-amber-border:rgba(255,176,32,.35);
-    --warn-amber-text:#ffd699;
-    --stat-loss-bg:rgba(255,92,92,.06);
-    --stat-loss-border:rgba(255,92,92,.35);
-    --stat-profit-bg:rgba(0,217,126,.05);
-    --stat-profit-border:rgba(0,217,126,.3);
-    --tag-tp-bg:rgba(0,217,126,.12);
-    --tag-sl-bg:rgba(255,92,92,.12);
-    --active-row-bg:rgba(0,217,126,.06);
-    --select-arrow:%237d8590;
-    --mono:'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    --bg:#0b0e13; --panel:#12161d; --panel2:#181d26; --border:#252c37; --border2:#333b48;
+    --text:#e8ebf0; --muted:#8d96a3; --faint:#5f6874;
+    --green:#22d38a; --red:#ff6b6b; --amber:#ffb23e; --blue:#7aa7ff;
+    --green-bg:rgba(34,211,138,.09); --green-bd:rgba(34,211,138,.32);
+    --red-bg:rgba(255,107,107,.09); --red-bd:rgba(255,107,107,.35);
+    --amber-bg:rgba(255,178,62,.09); --amber-bd:rgba(255,178,62,.35);
+    --blue-bg:rgba(122,167,255,.08); --blue-bd:rgba(122,167,255,.3);
+    --input:#0d1117; --on-green:#03140c; --shadow:none;
+    --mono:ui-monospace,'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+    --arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238d96a3'/%3E%3C/svg%3E");
   }
   [data-theme="light"]{
-    --bg:#f4f5f7;
-    --panel:#ffffff;
-    --panel2:#f1f3f6;
-    --border:#e0e3e9;
-    --text:#161b22;
-    --muted:#5b6472;
-    --green:#059669;
-    --red:#dc2626;
-    --amber:#b45309;
-    --input-bg:#f9fafb;
-    --warn-red-bg:rgba(220,38,38,.06);
-    --warn-red-border:rgba(220,38,38,.3);
-    --warn-red-text:#b91c1c;
-    --warn-amber-bg:rgba(180,83,9,.08);
-    --warn-amber-border:rgba(180,83,9,.3);
-    --warn-amber-text:#92400e;
-    --stat-loss-bg:rgba(220,38,38,.05);
-    --stat-loss-border:rgba(220,38,38,.25);
-    --stat-profit-bg:rgba(5,150,105,.05);
-    --stat-profit-border:rgba(5,150,105,.25);
-    --tag-tp-bg:rgba(5,150,105,.12);
-    --tag-sl-bg:rgba(220,38,38,.12);
-    --active-row-bg:rgba(5,150,105,.07);
-    --select-arrow:%235b6472;
+    --bg:#f3f5f8; --panel:#ffffff; --panel2:#f4f6f9; --border:#e1e5eb; --border2:#cdd3dc;
+    --text:#151a21; --muted:#5b6473; --faint:#8a929e;
+    --green:#047857; --red:#c62828; --amber:#9a5400; --blue:#2f5fd0;
+    --green-bg:rgba(4,120,87,.07); --green-bd:rgba(4,120,87,.3);
+    --red-bg:rgba(198,40,40,.06); --red-bd:rgba(198,40,40,.3);
+    --amber-bg:rgba(154,84,0,.07); --amber-bd:rgba(154,84,0,.3);
+    --blue-bg:rgba(47,95,208,.06); --blue-bd:rgba(47,95,208,.25);
+    --input:#fafbfc; --on-green:#ffffff; --shadow:0 1px 2px rgba(16,24,40,.05);
+    --arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%235b6473'/%3E%3C/svg%3E");
   }
-  *{box-sizing:border-box;}
-  body{
-    margin:0;
-    background:var(--bg);
-    color:var(--text);
-    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
-    padding:32px 16px 80px;
-    transition:background .15s, color .15s;
-  }
-  .wrap{max-width:920px;margin:0 auto;}
-  header{margin-bottom:28px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;}
-  @media (max-width:640px){header{flex-direction:column;}.theme-toggle{align-self:flex-start;}}
-  header .header-text{flex:1;}
-  .theme-toggle{
-    flex-shrink:0;
-    display:flex;
-    align-items:center;
-    gap:6px;
-    background:var(--panel);
-    border:1px solid var(--border);
-    border-radius:8px;
-    padding:6px;
-  }
-  .theme-toggle button{
-    background:transparent;
-    border:none;
-    color:var(--muted);
-    font-family:var(--mono);
-    font-size:12px;
-    padding:6px 12px;
-    border-radius:6px;
-    cursor:pointer;
-    transition:background .15s, color .15s;
-  }
-  .theme-toggle button.active{background:var(--panel2);color:var(--text);}
-  .eyebrow{
-    font-family:var(--mono);
-    font-size:12px;
-    letter-spacing:.12em;
-    color:var(--green);
-    text-transform:uppercase;
-    margin:0 0 8px;
-  }
-  h1{font-size:24px;font-weight:600;margin:0 0 6px;letter-spacing:-.01em;}
-  .sub{color:var(--muted);font-size:14px;margin:0;line-height:1.6;}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.5;padding:24px 14px 80px;-webkit-font-smoothing:antialiased;transition:background .15s,color .15s}
+  .wrap{max-width:860px;margin:0 auto}
+  .muted{color:var(--muted)} .small{font-size:12px} .mono{font-family:var(--mono)}
+  .pos{color:var(--green)} .neg{color:var(--red)} .warn-t{color:var(--amber)}
+  b.pos,b.neg{font-weight:650}
 
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
-  @media (max-width:640px){.grid{grid-template-columns:1fr;}}
+  /* Header */
+  .top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:14px}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--green);margin:0 0 6px}
+  h1{font-size:24px;margin:0 0 6px;letter-spacing:-.015em;font-weight:650;line-height:1.25}
+  .sub{color:var(--muted);margin:0;font-size:14px}
+  .theme-toggle{display:flex;gap:3px;background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:3px;flex-shrink:0}
+  .theme-toggle button{background:transparent;border:0;color:var(--muted);font:500 12px var(--sans);padding:6px 11px;border-radius:7px;cursor:pointer}
+  .theme-toggle button.active{background:var(--panel2);color:var(--text)}
+  @media (max-width:640px){.top{flex-direction:column}}
 
-  .panel{
-    background:var(--panel);
-    border:1px solid var(--border);
-    border-radius:10px;
-    padding:20px;
-    margin-bottom:20px;
-  }
-  details.panel{padding:0;}
-  details.panel summary{
-    list-style:none;
-    cursor:pointer;
-    padding:18px 20px;
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    user-select:none;
-  }
-  details.panel summary::-webkit-details-marker{display:none;}
-  details.panel summary h2{margin:0;}
-  details.panel .chevron{
-    color:var(--muted);
-    font-family:var(--mono);
-    font-size:13px;
-    transition:transform .15s;
-    flex-shrink:0;
-    margin-left:12px;
-  }
-  details.panel[open] .chevron{transform:rotate(90deg);}
-  details.panel .panel-body{padding:0 20px 20px;}
-  details.panel summary:hover h2{color:var(--text);}
-  .panel h2{
-    font-size:12px;
-    text-transform:uppercase;
-    letter-spacing:.08em;
-    color:var(--muted);
-    margin:0 0 16px;
-    font-weight:600;
-  }
-  .field{margin-bottom:14px;}
-  .field:last-child{margin-bottom:0;}
-  label{
-    display:block;
-    font-size:12px;
-    color:var(--muted);
-    margin-bottom:6px;
-    font-family:var(--mono);
-  }
-  input{
-    width:100%;
-    background:var(--input-bg);
-    border:1px solid var(--border);
-    border-radius:6px;
-    color:var(--text);
-    font-family:var(--mono);
-    font-size:14px;
-    padding:9px 10px;
-    outline:none;
-    transition:border-color .15s;
-  }
-  input:focus{border-color:var(--green);}
-  select{
-    width:100%;
-    background:var(--input-bg);
-    border:1px solid var(--border);
-    border-radius:6px;
-    color:var(--text);
-    font-family:var(--mono);
-    font-size:14px;
-    padding:9px 10px;
-    outline:none;
-    transition:border-color .15s;
-    appearance:none;
-    -webkit-appearance:none;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%237d8590'/%3E%3C/svg%3E");
-    background-repeat:no-repeat;
-    background-position:right 12px center;
-  }
-  [data-theme="light"] select{
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%235b6472'/%3E%3C/svg%3E");
-  }
-  select:focus{border-color:var(--green);}
-  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  /* Stepper */
+  .stepper{display:flex;gap:6px;overflow-x:auto;position:sticky;top:0;z-index:20;background:var(--bg);padding:10px 0;margin-bottom:6px;scrollbar-width:none}
+  .stepper::-webkit-scrollbar{display:none}
+  .stepper a{flex:1 0 auto;display:flex;align-items:center;gap:7px;padding:7px 12px;border:1px solid var(--border);border-radius:999px;color:var(--muted);text-decoration:none;font-size:12.5px;background:var(--panel);white-space:nowrap}
+  .stepper a:hover{color:var(--text);border-color:var(--border2)}
+  .stepper .n{width:19px;height:19px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);font:600 10.5px var(--mono);color:var(--text)}
+  .stepper a.done .n{background:var(--green);color:var(--on-green)}
 
-  .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
-  @media (max-width:640px){.stat-grid{grid-template-columns:1fr 1fr;}}
-  .stat{
-    background:var(--panel2);
-    border:1px solid var(--border);
-    border-radius:8px;
-    padding:14px 16px;
-  }
-  .stat .label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;font-family:var(--mono);}
-  .stat .value{font-size:17px;font-weight:600;font-family:var(--mono);}
-  .stat .value.sub-value{font-size:12px;color:var(--muted);font-weight:400;margin-top:2px;}
-  .stat.stat-loss{border-color:var(--stat-loss-border);background:var(--stat-loss-bg);}
-  .stat.stat-loss .value{color:var(--red);}
-  .stat.stat-profit{border-color:var(--stat-profit-border);background:var(--stat-profit-bg);}
-  .stat.stat-profit .value{color:var(--green);}
+  /* Cards */
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:16px;box-shadow:var(--shadow);scroll-margin-top:62px}
+  @media (max-width:640px){.card{padding:16px;border-radius:12px}}
+  .step-head{display:flex;gap:12px;align-items:flex-start;margin-bottom:18px}
+  .step-head .num{width:28px;height:28px;flex-shrink:0;border-radius:8px;background:var(--green-bg);border:1px solid var(--green-bd);color:var(--green);display:grid;place-items:center;font:700 13px var(--mono)}
+  .step-head h2{font-size:17px;margin:2px 0 2px;font-weight:640;letter-spacing:-.01em}
+  .step-head p{margin:0;color:var(--muted);font-size:13px}
+  h3{font-size:14px;font-weight:640;margin:26px 0 4px}
+  h3 + .hint{margin-top:0;margin-bottom:12px}
 
-  .warning{
-    display:none;
-    background:var(--warn-red-bg);
-    border:1px solid var(--warn-red-border);
-    border-radius:8px;
-    padding:14px 16px;
-    margin:20px 0;
-    font-size:13px;
-    line-height:1.6;
-    color:var(--warn-red-text);
-  }
-  .warning.show{display:block;}
-  .warning b{color:var(--red);}
-  .warning.amber{background:var(--warn-amber-bg);border-color:var(--warn-amber-border);color:var(--warn-amber-text);}
-  .warning.amber b{color:var(--amber);}
+  /* Inputs */
+  label,.lbl{display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px;font-weight:500}
+  .hint{font-size:12px;color:var(--muted);margin:6px 0 0;line-height:1.55}
+  input,select,textarea{width:100%;background:var(--input);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--mono);font-size:14px;padding:10px 11px;outline:none;transition:border-color .15s,box-shadow .15s}
+  input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px var(--green-bg)}
+  input::placeholder,textarea::placeholder{color:var(--faint)}
+  textarea{resize:vertical;min-height:160px;line-height:1.5;font-size:13px}
+  select{appearance:none;-webkit-appearance:none;background-image:var(--arrow);background-repeat:no-repeat;background-position:right 12px center;padding-right:30px;cursor:pointer}
+  .need{border-color:var(--amber)!important;box-shadow:0 0 0 3px var(--amber-bg)!important}
+  .field{margin-bottom:16px}
+  .field:last-child{margin-bottom:0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media (max-width:640px){.grid2,.grid3{grid-template-columns:1fr;gap:0}}
+  .grid2 > *,.grid3 > *{min-width:0}
+  .with-unit{display:grid;grid-template-columns:1fr 132px;gap:8px}
+  .suffix{position:relative}
+  .suffix input{padding-right:26px}
+  .suffix span{position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--muted);font:12px var(--mono);pointer-events:none}
 
-  table{width:100%;border-collapse:collapse;margin-top:8px;}
-  th,td{padding:12px 10px;text-align:right;font-family:var(--mono);font-size:13px;}
-  th{color:var(--muted);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--border);}
-  th:first-child,td:first-child{text-align:left;}
-  tbody tr{border-bottom:1px solid var(--border);}
-  tbody tr:last-child{border-bottom:none;}
-  .tag{
-    display:inline-block;
-    font-size:10px;
-    padding:2px 7px;
-    border-radius:4px;
-    font-family:var(--mono);
-    letter-spacing:.04em;
-  }
-  .tag-tp{background:var(--tag-tp-bg);color:var(--green);}
-  .tag-sl{background:var(--tag-sl-bg);color:var(--red);}
-  .pnl-pos{color:var(--green);font-weight:600;}
-  .pnl-neg{color:var(--red);font-weight:600;}
-  .idr-line{color:var(--muted);font-size:11px;margin-top:2px;}
-  #compare-rows tr.active-row{background:var(--active-row-bg);}
-  #compare-rows tr.active-row td:first-child{color:var(--green);font-weight:600;}
-  #compare-rows .full-alloc td{color:var(--red);}
-  .compare-usd{color:var(--muted);font-size:11px;margin-top:2px;}
+  /* Buttons */
+  .btn{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:9px 14px;font:500 13px var(--sans);cursor:pointer;transition:border-color .15s,color .15s,background .15s}
+  .btn:hover{border-color:var(--green);color:var(--green)}
+  .btn.primary{background:var(--green);color:var(--on-green);border-color:var(--green);font-weight:650}
+  .btn.primary:hover{filter:brightness(1.06);color:var(--on-green)}
+  .btn.ghost{background:transparent}
+  .btn.sm{padding:6px 10px;font-size:12px}
+  .btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .icon-btn{width:36px;height:38px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-size:16px;line-height:1}
+  .icon-btn:hover:not(:disabled){color:var(--red);border-color:var(--red)}
+  .icon-btn:disabled{opacity:.35;cursor:not-allowed}
+  .linkbtn{background:none;border:0;color:var(--green);cursor:pointer;font:inherit;padding:0;text-decoration:underline;text-underline-offset:2px}
 
-  footer{
-    margin-top:24px;
-    padding-top:20px;
-    border-top:1px solid var(--border);
-    color:var(--muted);
-    font-size:12px;
-    line-height:1.7;
+  /* Segmented */
+  .seg{display:flex;background:var(--input);border:1px solid var(--border);border-radius:9px;padding:3px;gap:3px}
+  .seg button{flex:1;min-width:0;background:transparent;border:0;color:var(--muted);font:500 13px var(--sans);padding:8px 10px;border-radius:7px;cursor:pointer;white-space:nowrap}
+  .seg button:hover{color:var(--text)}
+  @media (max-width:640px){.seg button{white-space:normal;line-height:1.3}}
+  .seg button.on{background:var(--panel2);color:var(--text);box-shadow:0 0 0 1px var(--border2) inset}
+  .seg button.on.long{background:var(--green-bg);color:var(--green);box-shadow:0 0 0 1px var(--green-bd) inset}
+  .seg button.on.short{background:var(--red-bg);color:var(--red);box-shadow:0 0 0 1px var(--red-bd) inset}
+  .seg.need{border-color:var(--amber)}
+
+  /* List rows (entry / TP) */
+  .lrow{display:grid;grid-template-columns:64px 1fr 100px 36px;gap:8px;align-items:center;margin-bottom:8px}
+  .ltag{font:600 12px var(--mono);color:var(--muted)}
+  .lnote{font:12px var(--mono);color:var(--muted);text-align:right;padding-right:4px}
+  .list-head{display:grid;grid-template-columns:64px 1fr 100px 36px;gap:8px;font-size:11px;color:var(--faint);margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em}
+  .list-head span:nth-child(3){text-align:right;padding-right:4px}
+  .list-tools{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px}
+  .list-tools .seg{width:auto}
+  .list-tools .seg button{padding:6px 10px;font-size:12px}
+
+  /* Choices */
+  .choice{display:flex;gap:10px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;cursor:pointer;margin-bottom:8px;background:var(--input);transition:border-color .15s,background .15s}
+  .choice:hover{border-color:var(--border2)}
+  .choice.on{border-color:var(--green-bd);background:var(--green-bg)}
+  .choice input{width:auto;margin:3px 0 0;accent-color:var(--green);flex-shrink:0}
+  .choice b{display:block;font-size:13.5px;color:var(--text);font-weight:600;margin-bottom:2px}
+  .choice span{font-size:12.5px;color:var(--muted);line-height:1.5}
+
+  /* Boxes */
+  .box{border:1px solid var(--border);background:var(--panel2);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.6;margin-top:12px}
+  .box.ok{background:var(--green-bg);border-color:var(--green-bd)}
+  .box.warn{background:var(--amber-bg);border-color:var(--amber-bd)}
+  .box.bad{background:var(--red-bg);border-color:var(--red-bd)}
+  .box.info{background:var(--blue-bg);border-color:var(--blue-bd)}
+  .box ul{margin:6px 0 0;padding-left:18px}
+  .box li{margin:2px 0}
+  .box b.t{display:block;margin-bottom:2px}
+  .box.ok b.t{color:var(--green)} .box.warn b.t{color:var(--amber)} .box.bad b.t{color:var(--red)} .box.info b.t{color:var(--blue)}
+
+  /* Parse report */
+  .ptable{display:grid;grid-template-columns:repeat(2,1fr);gap:0 18px;margin-top:12px}
+  @media (max-width:640px){.ptable{grid-template-columns:1fr}}
+  .ptable div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed var(--border);font-size:13px}
+  .ptable div span:first-child{color:var(--muted)}
+  .ptable div span:last-child{font-family:var(--mono);text-align:right}
+  .ptable .miss span:last-child{color:var(--amber)}
+
+  /* Badges */
+  .badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .badge{display:inline-flex;gap:6px;align-items:baseline;border:1px solid var(--border);background:var(--panel2);padding:6px 10px;border-radius:8px;font-size:12.5px}
+  .badge b{font-family:var(--mono)}
+  .badge.ok{border-color:var(--green-bd);background:var(--green-bg)} .badge.ok b{color:var(--green)}
+  .badge.warn{border-color:var(--amber-bd);background:var(--amber-bg)} .badge.warn b{color:var(--amber)}
+  .badge.bad{border-color:var(--red-bd);background:var(--red-bg)} .badge.bad b{color:var(--red)}
+
+  /* Hero summary */
+  .hero{border:1px solid var(--border2);border-radius:12px;overflow:hidden}
+  .hero-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px;background:var(--panel2);border-bottom:1px solid var(--border)}
+  .hero-head .lbl-s{font:600 10.5px var(--mono);letter-spacing:.12em;color:var(--muted)}
+  .sym{font:700 20px var(--mono);letter-spacing:-.01em}
+  .pills{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .pill{font:600 11.5px var(--mono);padding:4px 9px;border-radius:6px;border:1px solid var(--border2);color:var(--text)}
+  .pill.long{color:var(--green);border-color:var(--green-bd);background:var(--green-bg)}
+  .pill.short{color:var(--red);border-color:var(--red-bd);background:var(--red-bg)}
+  .kv{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--border)}
+  .kv.three{grid-template-columns:repeat(3,1fr);border-bottom:0;border-top:1px solid var(--border)}
+  .kv > div{padding:13px 16px;border-right:1px solid var(--border)}
+  .kv > div:last-child{border-right:0}
+  .kv .k{font-size:11.5px;color:var(--muted);margin-bottom:3px}
+  .kv .v{font:650 15px var(--mono)}
+  .kv .s{font:11.5px var(--mono);color:var(--muted);margin-top:2px}
+  @media (max-width:640px){
+    .kv,.kv.three{grid-template-columns:1fr 1fr}
+    .kv > div{border-bottom:1px solid var(--border)}
+    .kv > div:nth-child(2n){border-right:0}
+    .kv.three > div:last-child{grid-column:1/-1}
+  }
+  .oc-wrap{padding:6px 18px 10px}
+  .oc-title{font:600 10.5px var(--mono);letter-spacing:.12em;color:var(--muted);padding:12px 0 4px}
+  .oc{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+  .oc:last-child{border-bottom:0}
+  .oc-l{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:13px}
+  .oc-r{text-align:right}
+  .oc-r b{font:700 16px var(--mono)}
+  .oc-r small{display:block;font:11.5px var(--mono);color:var(--muted);margin-top:1px}
+  .tag{display:inline-block;font:700 10.5px var(--mono);padding:3px 7px;border-radius:5px;letter-spacing:.03em;min-width:34px;text-align:center}
+  .tag.tp{background:var(--green-bg);color:var(--green)}
+  .tag.sl{background:var(--red-bg);color:var(--red)}
+  .tag.be{background:var(--blue-bg);color:var(--blue)}
+
+  /* Result table -> cards on mobile */
+  table{width:100%;border-collapse:collapse}
+  .rtable th,.rtable td{padding:11px 10px;text-align:right;font-family:var(--mono);font-size:13px;vertical-align:top}
+  .rtable th{color:var(--muted);font:600 10.5px var(--sans);text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--border)}
+  .rtable th:first-child,.rtable td:first-child{text-align:left}
+  .rtable tbody tr{border-bottom:1px solid var(--border)}
+  .rtable tbody tr:last-child{border-bottom:0}
+  .rtable td small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+  .rtable tr.active td{background:var(--green-bg)}
+  .rtable tr.danger td{color:var(--red)}
+  @media (max-width:640px){
+    .rtable.stack thead{display:none}
+    .rtable.stack tr{display:block;border:1px solid var(--border)!important;border-radius:10px;padding:6px 12px;margin-bottom:8px}
+    .rtable.stack td{display:flex;justify-content:space-between;gap:12px;padding:6px 0;text-align:right;border-bottom:1px dashed var(--border)}
+    .rtable.stack td:last-child{border-bottom:0}
+    .rtable.stack td::before{content:attr(data-label);font:500 11.5px var(--sans);color:var(--muted);text-align:left}
+    .rtable.stack td:first-child::before{content:none}
   }
 
-  .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;}
-  #positions-table{min-width:760px;}
-  #positions-table td, #positions-table th{padding:8px 6px;}
-  .table-input{
-    width:78px !important;
-    padding:7px 8px !important;
-    font-size:12px !important;
-  }
-  .table-input.symbol-input{width:92px !important;text-align:left;}
-  .table-select{
-    width:76px !important;
-    padding:7px 4px !important;
-    font-size:12px !important;
-    background-position:right 8px center;
-  }
-  #positions-table td:first-child{text-align:left;}
-  .pnl-cell{min-width:96px;}
-  .status-tag-cell{min-width:70px;}
-  .row-remove-cell{width:36px;}
-  .btn-remove{
-    background:transparent;
-    border:1px solid var(--border);
-    color:var(--muted);
-    border-radius:6px;
-    cursor:pointer;
-    padding:5px 9px;
-    font-size:12px;
-    font-family:var(--mono);
-    transition:border-color .15s,color .15s;
-  }
-  .btn-remove:hover{color:var(--red);border-color:var(--red);}
-  .btn-add{
-    margin-top:12px;
-    background:var(--panel2);
-    border:1px solid var(--border);
-    color:var(--text);
-    border-radius:6px;
-    padding:9px 16px;
-    font-size:13px;
-    font-family:var(--mono);
-    cursor:pointer;
-    transition:border-color .15s,color .15s;
-  }
-  .btn-add:hover{border-color:var(--green);color:var(--green);}
-  .risk-verdict{
-    font-family:var(--mono);
-    font-size:13px;
-    font-weight:600;
-    margin:12px 0 0;
-  }
-  .risk-verdict.ok{color:var(--green);}
-  .risk-verdict.amber{color:var(--amber);}
-  .risk-verdict.bad{color:var(--red);}
+  /* Scenario cards */
+  .scen{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  @media (max-width:640px){.scen{grid-template-columns:1fr}}
+  .sc{border:1px solid var(--border);border-radius:10px;padding:13px 14px;background:var(--panel2)}
+  .sc.good{border-color:var(--green-bd)} .sc.bad{border-color:var(--red-bd)}
+  .sc h4{margin:0 0 8px;font-size:13px;font-weight:640}
+  .sc .row{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:3px 0}
+  .sc .row span:first-child{color:var(--muted)}
+  .sc .row span:last-child{font-family:var(--mono);text-align:right}
+  .sc .tot{border-top:1px solid var(--border);margin-top:6px;padding-top:7px}
+  .sc .tot span:last-child{font-weight:700;font-size:14px}
+
+  /* Risk cards */
+  .rgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:640px){.rgrid{grid-template-columns:1fr}}
+  .rc{border:1px solid var(--border);border-radius:10px;padding:15px 16px;background:var(--panel2)}
+  .rc .k{font-size:12px;color:var(--muted);margin-bottom:4px;font-weight:500}
+  .rc .big{font:700 21px var(--mono);margin-bottom:2px}
+  .rc p{margin:6px 0 0;font-size:12.5px;color:var(--muted);line-height:1.55}
+  .rc.ok{border-color:var(--green-bd)} .rc.warn{border-color:var(--amber-bd)} .rc.bad{border-color:var(--red-bd)}
+  .lvl{display:inline-block;font:700 11px var(--mono);padding:2px 8px;border-radius:5px;margin-left:6px;vertical-align:middle}
+  .lvl.ok{background:var(--green-bg);color:var(--green)} .lvl.warn{background:var(--amber-bg);color:var(--amber)} .lvl.bad{background:var(--red-bg);color:var(--red)}
+  .checks{list-style:none;padding:0;margin:0 0 14px}
+  .checks li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}
+  .checks li:last-child{border-bottom:0}
+  .checks .ic{width:20px;height:20px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;font:700 11px var(--mono);margin-top:1px}
+  .checks .ic.ok{background:var(--green-bg);color:var(--green)} .checks .ic.warn{background:var(--amber-bg);color:var(--amber)} .checks .ic.bad{background:var(--red-bg);color:var(--red)}
+  .rr-row{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px dashed var(--border)}
+  .rr-row:last-of-type{border-bottom:0}
+  .rr-row span:last-child{font-family:var(--mono);font-weight:600}
+
+  /* Collapsible */
+  details.more{border:1px solid var(--border);border-radius:10px;margin-top:14px;background:var(--panel)}
+  details.more > summary{cursor:pointer;list-style:none;padding:12px 14px;font-size:13px;font-weight:600;display:flex;justify-content:space-between;align-items:center;user-select:none}
+  details.more > summary::-webkit-details-marker{display:none}
+  details.more > summary::after{content:'+';font:600 15px var(--mono);color:var(--muted)}
+  details.more[open] > summary::after{content:'–'}
+  details.more > .in{padding:0 14px 14px}
+  details.card{padding:0}
+  details.card > summary{cursor:pointer;list-style:none;padding:20px 22px;user-select:none}
+  details.card > summary::-webkit-details-marker{display:none}
+  details.card > summary .step-head{margin:0}
+  details.card > summary .chev{margin-left:auto;color:var(--muted);font:600 18px var(--mono);transition:transform .15s}
+  details.card[open] > summary .chev{transform:rotate(90deg)}
+  details.card > .in{padding:0 22px 22px}
+  @media (max-width:640px){details.card > summary{padding:16px} details.card > .in{padding:0 16px 16px}}
+
+  /* Editable tables (open positions, history) */
+  .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px;padding:0 4px}
+  .etable{min-width:760px}
+  .etable th,.etable td{padding:7px 5px;text-align:right;font-family:var(--mono);font-size:12.5px;vertical-align:middle}
+  .etable th{color:var(--muted);font:600 10.5px var(--sans);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--border);white-space:nowrap}
+  .etable th:first-child,.etable td:first-child{text-align:left}
+  .etable tbody tr{border-bottom:1px solid var(--border)}
+  .etable input,.etable select{padding:7px 8px;font-size:12px;width:84px}
+  .etable select{width:80px;padding-right:22px;background-position:right 8px center}
+  .etable input.w-sym{width:100px}
+  .etable input.w-date{width:132px}
+  .etable input.w-s{width:62px}
+  .etable td.calc{min-width:110px}
+  .etable td.calc small{display:block;color:var(--muted);font-size:11px}
+  .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+  .stat-grid.three{grid-template-columns:repeat(3,1fr)}
+  @media (max-width:640px){.stat-grid,.stat-grid.three{grid-template-columns:1fr 1fr}}
+  .stat{border:1px solid var(--border);border-radius:10px;padding:12px 14px;background:var(--panel2)}
+  .stat .k{font-size:11.5px;color:var(--muted);margin-bottom:3px}
+  .stat .v{font:650 15px var(--mono)}
+  .stat .s{font:11.5px var(--mono);color:var(--muted);margin-top:2px}
+  .stat.good{border-color:var(--green-bd);background:var(--green-bg)} .stat.good .v{color:var(--green)}
+  .stat.bad{border-color:var(--red-bd);background:var(--red-bg)} .stat.bad .v{color:var(--red)}
+  .verdict{font:600 13px var(--sans);margin:12px 0 0}
+  .verdict.ok{color:var(--green)} .verdict.warn{color:var(--amber)} .verdict.bad{color:var(--red)}
+
+  dl.gloss{margin:0;display:grid;grid-template-columns:150px 1fr;gap:8px 14px;font-size:13px}
+  dl.gloss dt{font-weight:600}
+  dl.gloss dd{margin:0;color:var(--muted)}
+  @media (max-width:640px){dl.gloss{grid-template-columns:1fr;gap:2px} dl.gloss dd{margin-bottom:8px}}
+
+  footer{margin-top:20px;padding-top:18px;border-top:1px solid var(--border);color:var(--muted);font-size:12px;line-height:1.7}
+  .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:9px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50;max-width:90vw}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  [hidden]{display:none!important}
 </style>
 </head>
 <body data-theme="dark">
 <div class="wrap">
-  <header>
-    <div class="header-text">
-      <p class="eyebrow">Kalkulator &middot; Futures leverage</p>
-      <h1>Hitung untung / rugi posisi leverage</h1>
-      <p class="sub">Masukkan detail sinyal dan modal kamu. Pilih jenis instrumen di bawah (kripto, forex, atau saham) — label dan catatan risiko akan menyesuaikan otomatis. Semua perhitungan posisi dikonversi ke Rupiah pakai kurs yang kamu atur.</p>
+
+  <header class="top">
+    <div>
+      <p class="eyebrow">Kalkulator Futures &middot; USDT → Rupiah</p>
+      <h1>Kalkulator Signal Trading</h1>
+      <p class="sub">Paste signal Telegram, isi saldo akun, lalu langsung lihat potensi untung, potensi rugi, dan seberapa besar risikonya.</p>
     </div>
-    <div class="theme-toggle">
+    <div class="theme-toggle" role="group" aria-label="Tema">
       <button type="button" id="theme-dark" class="active">Gelap</button>
       <button type="button" id="theme-light">Terang</button>
     </div>
   </header>
 
-  <div class="grid">
-    <details class="panel" open>
-      <summary><h2>Modal &amp; kurs</h2><span class="chevron">&#9656;</span></summary>
-      <div class="panel-body">
+  <nav class="stepper" aria-label="Langkah">
+    <a href="#step1" id="nav1"><span class="n">1</span>Paste signal</a>
+    <a href="#step2" id="nav2"><span class="n">2</span>Periksa data</a>
+    <a href="#step3" id="nav3"><span class="n">3</span>Saldo akun</a>
+    <a href="#step4" id="nav4"><span class="n">4</span>Hasil simulasi</a>
+    <a href="#step5" id="nav5"><span class="n">5</span>Evaluasi risiko</a>
+  </nav>
+
+  <!-- ============ LANGKAH 1 ============ -->
+  <section class="card" id="step1">
+    <div class="step-head"><span class="num">1</span><div>
+      <h2>Paste signal</h2>
+      <p>Salin seluruh pesan signal dari Telegram, lalu tempel di kotak ini. Emoji dan format berbeda tidak masalah.</p>
+    </div></div>
+    <textarea id="signal-text" spellcheck="false" placeholder="Contoh:&#10;⚡️ #O/USDT&#10;SIGNAL Type: Regular (SHORT)&#10;Leverage: Cross (50X)&#10;Amount: 1%&#10;Entry Targets:&#10;1. 1.18&#10;..."></textarea>
+    <div class="btn-row">
+      <button type="button" class="btn primary" id="btn-parse">Baca signal</button>
+      <button type="button" class="btn" id="btn-paste">Tempel dari clipboard</button>
+      <button type="button" class="btn" id="btn-example">Pakai contoh</button>
+      <button type="button" class="btn ghost" id="btn-reset">Mulai baru</button>
+    </div>
+    <div id="parse-report"></div>
+  </section>
+
+  <!-- ============ LANGKAH 2 ============ -->
+  <section class="card" id="step2">
+    <div class="step-head"><span class="num">2</span><div>
+      <h2>Periksa data signal</h2>
+      <p>Hasil bacaan signal ada di sini. Cek dan ubah angkanya kalau perlu. Kolom bergaris kuning wajib diisi manual.</p>
+    </div></div>
+
+    <div class="grid2">
       <div class="field">
-        <label for="instrument">Jenis instrumen</label>
-        <select id="instrument">
-          <option value="kripto">Kripto (Futures)</option>
-          <option value="forex">Forex</option>
-          <option value="saham">Saham (Margin/CFD)</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="modal">Modal (Rp)</label>
-        <input type="number" id="modal" value="300000">
-      </div>
-      <div class="field">
-        <label for="kurs" id="kurs-label">Kurs USD → IDR</label>
-        <input type="number" id="kurs" value="16793.99" step="0.01">
-      </div>
-      <div class="field">
-        <label for="margin-input-mode">Cara input margin</label>
-        <select id="margin-input-mode">
-          <option value="persen">Alokasi % dari modal</option>
-          <option value="usd">Margin riil (USDT) — nominal manual</option>
-          <option value="rp">Margin riil (Rp) — nominal manual</option>
-        </select>
-        <p style="font-size:11px;color:var(--muted);margin:6px 0 0;line-height:1.5;">Pakai "Margin riil" kalau kamu mau samakan persis dengan margin kecil di posisi Binance kamu (misal $0.31), bukan hasil hitungan persen dari modal.</p>
-      </div>
-      <div class="field" id="field-alokasi">
-        <label for="alokasi">Alokasi per posisi (%)</label>
-        <input type="number" id="alokasi" value="1" step="0.1">
-        <p id="alokasi-help" style="font-size:11px;color:var(--muted);margin:6px 0 0;line-height:1.5;"></p>
-      </div>
-      <div class="field" id="field-margin-usd" style="display:none;">
-        <label for="margin-manual-usd">Margin riil posisi (USDT)</label>
-        <input type="number" id="margin-manual-usd" value="0.31" step="0.01">
-        <p id="margin-usd-help" style="font-size:11px;color:var(--muted);margin:6px 0 0;line-height:1.5;"></p>
-      </div>
-      <div class="field" id="field-margin-rp" style="display:none;">
-        <label for="margin-manual-rp">Margin riil posisi (Rp)</label>
-        <input type="number" id="margin-manual-rp" value="5200" step="1">
-        <p id="margin-rp-help" style="font-size:11px;color:var(--muted);margin:6px 0 0;line-height:1.5;"></p>
+        <label for="f-symbol">Symbol (koin)</label>
+        <input type="text" id="f-symbol" placeholder="misal O/USDT" autocomplete="off">
       </div>
       <div class="field">
-        <label for="lev">Leverage (x)</label>
-        <input type="number" id="lev" value="50">
+        <span class="lbl">Arah posisi</span>
+        <div class="seg" data-seg="side" id="seg-side">
+          <button type="button" data-v="long" class="long">▲ Long</button>
+          <button type="button" data-v="short" class="short">▼ Short</button>
+        </div>
+        <p class="hint">Long = untung kalau harga naik. Short = untung kalau harga turun.</p>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="lbl">Harga entry (harga masuk)</span>
+      <div class="list-head"><span></span><span>Harga</span><span>Porsi modal</span><span></span></div>
+      <div id="entry-list"></div>
+      <div class="list-tools">
+        <button type="button" class="btn sm" data-action="add-entry">+ Tambah entry</button>
+        <div class="seg" data-seg="allocMode">
+          <button type="button" data-v="equal">Bagi rata</button>
+          <button type="button" data-v="manual">Atur manual</button>
+        </div>
+      </div>
+      <p class="hint" id="entry-msg"></p>
+    </div>
+
+    <div class="field">
+      <span class="lbl">Take profit (target ambil untung)</span>
+      <div class="list-head"><span></span><span>Harga</span><span>Tutup posisi</span><span></span></div>
+      <div id="tp-list"></div>
+      <div class="list-tools">
+        <button type="button" class="btn sm" data-action="add-tp">+ Tambah TP</button>
+        <button type="button" class="btn sm ghost" data-action="tp-even">Bagi rata penutupan</button>
+      </div>
+      <p class="hint" id="tp-msg"></p>
+    </div>
+
+    <div class="grid2">
+      <div class="field">
+        <label for="f-sl">Stop loss (batas rugi)</label>
+        <input type="text" inputmode="decimal" id="f-sl" placeholder="harga stop loss" autocomplete="off">
+        <p class="hint">Harga di mana posisi ditutup untuk membatasi kerugian.</p>
       </div>
       <div class="field">
-        <label for="margin-mode">Mode margin</label>
-        <select id="margin-mode">
-          <option value="isolated">Isolated</option>
-          <option value="cross">Cross</option>
-        </select>
-        <p id="margin-mode-help" style="font-size:11px;color:var(--muted);margin:6px 0 0;line-height:1.5;"></p>
+        <label for="f-trail-type">Trailing stop (geser stop loss)</label>
+        <div class="grid2" style="gap:8px">
+          <select id="f-trail-type">
+            <option value="none">Tidak ada</option>
+            <option value="breakeven">Breakeven (ke entry)</option>
+            <option value="moving">Moving target</option>
+          </select>
+          <select id="f-trail-trigger"></select>
+        </div>
+        <p class="hint" id="trail-help"></p>
       </div>
+    </div>
+  </section>
+
+  <!-- ============ LANGKAH 3 ============ -->
+  <section class="card" id="step3">
+    <div class="step-head"><span class="num">3</span><div>
+      <h2>Saldo akun &amp; ukuran posisi</h2>
+      <p>Isi saldo akun futures kamu dan berapa besar posisi yang mau dibuka.</p>
+    </div></div>
+
+    <div class="grid2">
+      <div class="field">
+        <label for="f-saldo">Saldo akun</label>
+        <div class="with-unit">
+          <input type="text" inputmode="decimal" id="f-saldo" value="3.000.000" autocomplete="off">
+          <div class="seg" data-seg="saldoUnit">
+            <button type="button" data-v="rp">Rp</button>
+            <button type="button" data-v="usdt">USDT</button>
+          </div>
+        </div>
+        <p class="hint" id="saldo-help"></p>
+      </div>
+      <div class="field">
+        <label for="f-kurs" id="kurs-label">Kurs USD → IDR</label>
+        <input type="text" inputmode="decimal" id="f-kurs" value="16793.99" autocomplete="off">
+        <p class="hint">Kurs berubah tiap saat — sesuaikan dengan kurs terbaru. 1 USDT dianggap = 1 USD.</p>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="lbl">Cara membaca "Amount" pada signal</span>
+      <p class="hint" style="margin:0 0 10px" id="amount-intro">"Amount 1%" di signal tidak selalu punya arti yang sama. Pilih yang sesuai maksud channel kamu:</p>
+      <label class="choice" data-choice="margin">
+        <input type="radio" name="amode" value="margin">
+        <div><b>% saldo dipakai sebagai margin</b><span>Contoh: 1% dari Rp3.000.000 = Rp30.000 jadi jaminan posisi. Rugi saat SL bisa lebih besar dari 1% saldo karena leverage. Arti ini yang paling umum dipakai bot signal.</span></div>
+      </label>
+      <label class="choice" data-choice="risk">
+        <input type="radio" name="amode" value="risk">
+        <div><b>% saldo sebagai batas rugi (risiko)</b><span>Ukuran posisi diatur supaya kalau SL kena, rugi kamu ≈ 1% saldo. Margin dihitung otomatis.</span></div>
+      </label>
+      <label class="choice" data-choice="manual">
+        <input type="radio" name="amode" value="manual">
+        <div><b>Margin nominal manual</b><span>Isi sendiri margin persis seperti di posisi Binance kamu (misal $0.31).</span></div>
+      </label>
+    </div>
+
+    <div class="grid2">
+      <div class="field" id="wrap-amount">
+        <label for="f-amount" id="amount-label">Persentase saldo (%)</label>
+        <div class="suffix"><input type="number" id="f-amount" value="1" step="0.1" min="0" inputmode="decimal"><span>%</span></div>
+      </div>
+      <div class="field" id="wrap-manual" hidden>
+        <label for="f-manual">Margin manual</label>
+        <div class="with-unit">
+          <input type="text" inputmode="decimal" id="f-manual" value="0.31" autocomplete="off">
+          <div class="seg" data-seg="manualUnit">
+            <button type="button" data-v="usdt">USDT</button>
+            <button type="button" data-v="rp">Rp</button>
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="f-lev">Leverage (x)</label>
+        <input type="number" id="f-lev" value="10" min="1" step="1" inputmode="decimal">
+      </div>
+    </div>
+    <p class="hint" id="amount-help" style="margin-top:-4px"></p>
+
+    <div class="field" style="margin-top:16px">
+      <span class="lbl">Mode margin</span>
+      <div class="seg" data-seg="marginMode">
+        <button type="button" data-v="isolated">Isolated</button>
+        <button type="button" data-v="cross">Cross</button>
+      </div>
+      <p class="hint" id="margin-mode-help"></p>
+    </div>
+
+    <div class="badges" id="alloc-badges"></div>
+
+    <details class="more">
+      <summary>Pengaturan lanjutan (fee, maintenance margin, jenis instrumen)</summary>
+      <div class="in">
+        <div class="grid3">
+          <div class="field">
+            <label for="f-fee">Fee trading per transaksi (%)</label>
+            <input type="number" id="f-fee" value="0" step="0.01" min="0" inputmode="decimal">
+            <p class="hint">0 = fee belum dihitung. Fee taker futures umumnya sekitar 0,02–0,05% (cek tier akun kamu). Dikenakan saat buka &amp; tutup.</p>
+          </div>
+          <div class="field">
+            <label for="f-mmr">Maintenance margin (%)</label>
+            <input type="number" id="f-mmr" value="0.5" step="0.1" min="0" max="50" inputmode="decimal">
+            <p class="hint">Dipakai untuk perkiraan liquidation. Tiap koin &amp; ukuran posisi beda. Isi 0 untuk rumus sederhana lama.</p>
+          </div>
+          <div class="field">
+            <label for="f-instrument">Jenis instrumen</label>
+            <select id="f-instrument">
+              <option value="kripto">Kripto (Futures)</option>
+              <option value="forex">Forex</option>
+              <option value="saham">Saham (Margin/CFD)</option>
+            </select>
+          </div>
+        </div>
+        <div class="box warn" id="instrument-note" hidden></div>
+        <p class="hint" style="margin-top:10px"><b>Funding rate belum diperhitungkan.</b> Funding dibayar/diterima tiap beberapa jam selama posisi terbuka, jadi hasil aktual bisa sedikit berbeda.</p>
       </div>
     </details>
+  </section>
 
+  <!-- ============ LANGKAH 4 ============ -->
+  <section class="card" id="step4">
+    <div class="step-head"><span class="num">4</span><div>
+      <h2>Hasil simulasi</h2>
+      <p>Semua angka berubah otomatis setiap kamu mengubah input di atas.</p>
+    </div></div>
 
-    <details class="panel" open>
-      <summary><h2 id="signal-panel-title">Harga sinyal (USD)</h2><span class="chevron">&#9656;</span></summary>
-      <div class="panel-body">
-      <div class="field">
-        <label for="arah">Arah posisi</label>
-        <select id="arah">
-          <option value="long">Long (Buy)</option>
-          <option value="short">Short (Sell)</option>
-        </select>
+    <div id="res-errors"></div>
+    <div id="res-body">
+      <div id="res-summary"></div>
+
+      <h3>Kalau seluruh posisi ditutup di satu target</h3>
+      <p class="hint">ROI = untung/rugi dibandingkan margin. "Saldo setelah" = saldo akun setelah posisi ditutup.</p>
+      <table class="rtable stack" id="res-table"></table>
+
+      <h3>Take profit bertahap (partial TP)</h3>
+      <p class="hint" id="partial-intro">Posisi ditutup sedikit demi sedikit di tiap TP. Persentase penutupan diatur di langkah 2.</p>
+      <div id="res-partial"></div>
+
+      <div id="trail-section">
+        <h3>Trailing stop &amp; breakeven</h3>
+        <div id="res-trailing"></div>
       </div>
-      <div class="field">
-        <label for="entry">Entry</label>
-        <input type="number" id="entry" value="0.01320" step="any">
-      </div>
-      <div class="row2">
-        <div class="field">
-          <label for="tp1">Take profit 1</label>
-          <input type="number" id="tp1" value="0.01380" step="any">
-        </div>
-        <div class="field">
-          <label for="tp2">Take profit 2</label>
-          <input type="number" id="tp2" value="0.01450" step="any">
-        </div>
-      </div>
-      <div class="row2">
-        <div class="field">
-          <label for="tp3">Take profit 3</label>
-          <input type="number" id="tp3" value="0.01570" step="any">
-        </div>
-        <div class="field">
-          <label for="sl">Stop loss</label>
-          <input type="number" id="sl" value="0.01240" step="any">
-        </div>
-      </div>
+
+      <details class="more">
+        <summary>Rincian per entry</summary>
+        <div class="in"><table class="rtable stack" id="res-entries"></table></div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ============ LANGKAH 5 ============ -->
+  <section class="card" id="step5">
+    <div class="step-head"><span class="num">5</span><div>
+      <h2>Evaluasi risiko</h2>
+      <p>Ringkasan sederhana: seberapa besar risikonya dan apakah sebanding dengan potensi untungnya.</p>
+    </div></div>
+    <div id="risk-out"></div>
+
+    <details class="more">
+      <summary>Perbandingan alokasi modal</summary>
+      <div class="in">
+        <p class="hint" style="margin:0 0 10px">Posisi yang sama, tapi dengan persentase saldo berbeda sebagai margin. Baris hijau = pilihan kamu sekarang. Baris merah = 100% saldo jadi margin di satu posisi (semua bisa hilang sekaligus).</p>
+        <table class="rtable stack" id="compare-table"></table>
       </div>
     </details>
-  </div>
+  </section>
 
-  <details class="panel" open>
-    <summary><h2 id="ringkasan-title">Ringkasan posisi</h2><span class="chevron">&#9656;</span></summary>
-    <div class="panel-body">
-    <div class="stat-grid">
-      <div class="stat">
-        <div class="label">Margin dipakai</div>
-        <div class="value" id="margin-usd">-</div>
-        <div class="value sub-value" id="margin-idr">-</div>
+  <!-- ============ POSISI TERBUKA ============ -->
+  <details class="card" id="sec-positions">
+    <summary><div class="step-head"><span class="num">+</span><div>
+      <h2>Posisi yang masih terbuka</h2>
+      <p>Opsional. Catat semua posisi yang sedang jalan di exchange — supaya tahu total untung/rugi berjalan (unrealized).</p>
+    </div><span class="chev">›</span></div></summary>
+    <div class="in">
+      <p class="hint" style="margin:0 0 12px">Nama kolom disamakan dengan Binance (Harga Masuk, Harga Mark, Volume) supaya tinggal salin. "Harga Mark" = harga pasar saat ini.</p>
+      <div class="table-scroll">
+        <table class="etable" id="positions-table">
+          <thead><tr>
+            <th>Symbol</th><th>Arah</th><th>Lev</th><th>Harga Masuk</th><th>Harga Mark</th><th>Volume</th><th>Margin (USDT)</th><th>PNL (ROI%)</th><th>Status</th><th></th>
+          </tr></thead>
+          <tbody id="positions-rows"></tbody>
+        </table>
       </div>
-      <div class="stat">
-        <div class="label">Ukuran posisi (notional)</div>
-        <div class="value" id="notional-usd">-</div>
-        <div class="value sub-value" id="notional-idr">-</div>
+      <button type="button" class="btn sm" id="add-position-btn" style="margin-top:10px">+ Tambah posisi</button>
+
+      <div class="stat-grid three">
+        <div class="stat"><div class="k">Posisi terbuka</div><div class="v" id="pos-count">0</div></div>
+        <div class="stat"><div class="k">Total margin terpakai</div><div class="v" id="pos-total-margin-usd">-</div><div class="s" id="pos-total-margin-idr">-</div></div>
+        <div class="stat" id="pos-total-pnl-box"><div class="k">Unrealized PNL (belum ditutup)</div><div class="v" id="pos-total-pnl-usd">-</div><div class="s" id="pos-total-pnl-idr">-</div></div>
       </div>
-      <div class="stat">
-        <div class="label">Est. harga liquidation</div>
-        <div class="value" id="liq-price">-</div>
-        <div class="value sub-value" id="liq-price-note">berdasarkan entry &amp; leverage</div>
+      <div class="grid2" style="margin-top:14px">
+        <div class="field">
+          <label for="pos-max-risk-pct">Batas rugi harian (% saldo) — saran umum 1–3%</label>
+          <input type="number" id="pos-max-risk-pct" value="2" step="0.1" min="0">
+          <p class="hint">Dibandingkan dengan saldo akun di langkah 3.</p>
+        </div>
+        <div></div>
       </div>
-    </div>
-
-    <div class="warning" id="instrument-note" style="display:none;"></div>
-
-    <div class="warning show" id="liq-warning">
-      <b id="liq-warning-title">Perhatian leverage</b>
-      <div id="liq-warning-body" style="margin-top:4px;"></div>
-    </div>
-
-    <div class="warning" id="warning">
-      <b>Perhatian:</b> stop loss yang kamu masukkan berada di luar jangkauan aman posisi. Dengan leverage ini, posisi kemungkinan besar sudah <b>liquidated</b> sebelum harga sempat menyentuh stop loss tersebut — artinya margin di posisi ini (bukan seluruh modal kamu) sudah habis duluan. Stop loss di sinyal jadi tidak akan sempat berfungsi.
-    </div>
-
-    <div id="outcome-cards" class="stat-grid" style="margin-top:16px;"></div>
-
-    <table>
-      <thead>
-        <tr>
-          <th>Target</th>
-          <th>Harga</th>
-          <th>Perubahan</th>
-          <th>Hasil</th>
-        </tr>
-      </thead>
-      <tbody id="rows"></tbody>
-    </table>
+      <div class="box" id="pos-risk-box" hidden><b class="t" id="pos-risk-title"></b><span id="pos-risk-body"></span></div>
     </div>
   </details>
 
-  <details class="panel">
-    <summary><h2>Perbandingan alokasi modal</h2><span class="chevron">&#9656;</span></summary>
-    <div class="panel-body">
-    <p class="sub" style="margin-bottom:16px;">Lihat langsung bedanya kalau kamu pakai persentase modal yang berbeda-beda di posisi yang sama.</p>
-    <table id="compare-table">
-      <thead>
-        <tr>
-          <th style="text-align:left;">Alokasi</th>
-          <th>Margin</th>
-          <th>Notional</th>
-          <th>Kalau TP1</th>
-          <th>Kalau SL kena</th>
-        </tr>
-      </thead>
-      <tbody id="compare-rows"></tbody>
-    </table>
-    <p class="sub" style="margin-top:12px;font-size:12px;">Baris hijau = alokasi yang sedang kamu pakai di atas. Baris "100% modal" ditandai merah karena artinya seluruh modal jadi margin di satu posisi ini — kalau kena stop loss atau liquidation, semuanya hilang sekaligus.</p>
+  <!-- ============ RIWAYAT ============ -->
+  <details class="card" id="sec-history" open>
+    <summary><div class="step-head"><span class="num">≡</span><div>
+      <h2>Riwayat trading</h2>
+      <p>Catat posisi yang sudah ditutup (menang atau kalah). Hanya realized PNL — posisi terbuka tidak ikut dihitung di sini.</p>
+    </div><span class="chev">›</span></div></summary>
+    <div class="in">
+      <p class="hint" style="margin:0 0 12px">Salin "Laba Rugi yang Terealisasi (USDT)" dari riwayat posisi Binance (termasuk tanda minus). ROI boleh dikosongkan — akan dihitung otomatis dari margin. Data tersimpan di browser ini.</p>
+      <div class="table-scroll">
+        <table class="etable" id="history-table">
+          <thead><tr>
+            <th>Tanggal</th><th>Symbol</th><th>Arah</th><th>Lev</th><th>Margin (USDT)</th><th>Realized PNL (USDT)</th><th>PNL (Rp)</th><th>ROI</th><th></th>
+          </tr></thead>
+          <tbody id="history-rows"></tbody>
+        </table>
+      </div>
+      <button type="button" class="btn sm" id="add-history-btn" style="margin-top:10px">+ Tambah riwayat</button>
+
+      <div class="stat-grid">
+        <div class="stat"><div class="k">Total posisi</div><div class="v" id="hist-count">0</div><div class="s" id="hist-wl">-</div></div>
+        <div class="stat"><div class="k">Win rate</div><div class="v" id="hist-winrate">-</div><div class="s">menang ÷ (menang + kalah)</div></div>
+        <div class="stat" id="hist-total-box"><div class="k">Akumulasi realized PNL</div><div class="v" id="hist-total-usd">-</div><div class="s" id="hist-total-idr">-</div></div>
+        <div class="stat"><div class="k">Profit vs loss</div><div class="v"><span class="pos" id="hist-profit">-</span></div><div class="s"><span class="neg" id="hist-loss">-</span></div></div>
+        <div class="stat"><div class="k">Rata-rata profit</div><div class="v pos" id="hist-avg-profit">-</div><div class="s" id="hist-avg-profit-idr">-</div></div>
+        <div class="stat"><div class="k">Rata-rata loss</div><div class="v neg" id="hist-avg-loss">-</div><div class="s" id="hist-avg-loss-idr">-</div></div>
+        <div class="stat" id="grand-total-box" style="grid-column:span 2"><div class="k">Gabungan: realized + unrealized (informasi saja)</div><div class="v" id="grand-total-usd">-</div><div class="s" id="grand-total-idr">-</div></div>
+      </div>
+      <p class="verdict" id="hist-verdict">-</p>
     </div>
   </details>
 
-  <details class="panel" open>
-    <summary><h2>Total posisi terbuka (semua posisi jalan)</h2><span class="chevron">&#9656;</span></summary>
-    <div class="panel-body">
-    <p class="sub" style="margin-bottom:16px;">Catat SEMUA posisi yang masih terbuka di exchange kamu sekarang, biar kelihatan total untung/rugi gabungannya — supaya nggak "nafsu" buka posisi baru pas lagi rugi. Baris contoh sudah diisi, silakan edit atau hapus.</p>
-
-    <div class="table-scroll">
-    <table id="positions-table">
-      <thead>
-        <tr>
-          <th style="text-align:left;">Symbol</th>
-          <th>Arah</th>
-          <th>Leverage</th>
-          <th>Harga Masuk</th>
-          <th>Harga Mark</th>
-          <th>Volume</th>
-          <th>Margin (USDT)</th>
-          <th>PNL (ROI%)</th>
-          <th>Status</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody id="positions-rows"></tbody>
-    </table>
-    </div>
-    <button type="button" class="btn-add" id="add-position-btn">+ Tambah posisi</button>
-
-    <div class="stat-grid" style="margin-top:20px;">
-      <div class="stat">
-        <div class="label">Jumlah posisi terbuka</div>
-        <div class="value" id="pos-count">0</div>
-      </div>
-      <div class="stat">
-        <div class="label">Total margin terpakai</div>
-        <div class="value" id="pos-total-margin-usd">-</div>
-        <div class="value sub-value" id="pos-total-margin-idr">-</div>
-      </div>
-      <div class="stat" id="pos-total-pnl-box">
-        <div class="label">Total PNL (semua posisi)</div>
-        <div class="value" id="pos-total-pnl-usd">-</div>
-        <div class="value sub-value" id="pos-total-pnl-idr">-</div>
-      </div>
-    </div>
-
-    <div class="warning" id="pos-risk-warning" style="margin-top:16px;">
-      <b id="pos-risk-warning-title">Perhatian risiko</b>
-      <div id="pos-risk-warning-body" style="margin-top:4px;"></div>
-    </div>
-
-    <div class="row2" style="margin-top:16px;">
-      <div class="field">
-        <label for="pos-equity-rp">Saldo akun / equity sekarang (Rp)</label>
-        <input type="number" id="pos-equity-rp" value="300000">
-      </div>
-      <div class="field">
-        <label for="pos-max-risk-pct">Batas risiko harian (%) — saran umum 1–3%</label>
-        <input type="number" id="pos-max-risk-pct" value="2" step="0.1">
-      </div>
-    </div>
-    <p class="risk-verdict" id="pos-risk-verdict">-</p>
-    <p class="sub" style="margin-top:10px;font-size:12px;">"Harga Mark" = harga pasar posisi itu saat ini (bukan harga masuk/entry) — lihat langsung di kolom posisi terbuka exchange kamu dan update tiap kali mau cek. Nama kolom di tabel ini sengaja disamakan dengan istilah di Binance (Harga Masuk, Harga Mark, Volume, PNL/ROI%) biar kamu tinggal salin angkanya langsung. Angka di sini tidak ikut menghitung fee &amp; funding rate, jadi rugi aktual di exchange biasanya sedikit lebih besar.</p>
-    </div>
-  </details>
-
-  <details class="panel" open>
-    <summary><h2>Riwayat &amp; akumulasi total (dari posisi pertama sampai sekarang)</h2><span class="chevron">&#9656;</span></summary>
-    <div class="panel-body">
-    <p class="sub" style="margin-bottom:16px;">Tiap kali kamu tutup posisi (menang atau kalah), tambah baris di bawah dan salin nilai <b>"Laba Rugi yang Terealisasi (USDT)"</b> dari riwayat posisi Binance kamu. Ini menjumlahkan performa kamu dari <b>posisi pertama sampai sekarang</b> — jawaban paling jujur soal kamu beneran untung atau rugi secara total, bukan cuma dari satu posisi.</p>
-
-    <div class="table-scroll">
-    <table id="history-table">
-      <thead>
-        <tr>
-          <th style="text-align:left;">Symbol</th>
-          <th>Arah</th>
-          <th>Leverage</th>
-          <th>Laba Rugi yang Terealisasi (USDT)</th>
-          <th>ROI</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody id="history-rows"></tbody>
-    </table>
-    </div>
-    <button type="button" class="btn-add" id="add-history-btn">+ Tambah riwayat posisi</button>
-
-    <div class="stat-grid" style="margin-top:20px;">
-      <div class="stat">
-        <div class="label">Jumlah posisi tercatat</div>
-        <div class="value" id="hist-count">0</div>
-      </div>
-      <div class="stat" id="hist-total-box">
-        <div class="label">Total akumulasi realized PNL</div>
-        <div class="value" id="hist-total-usd">-</div>
-        <div class="value sub-value" id="hist-total-idr">-</div>
-      </div>
-      <div class="stat" id="grand-total-box">
-        <div class="label">Total keseluruhan (terbuka + riwayat)</div>
-        <div class="value" id="grand-total-usd">-</div>
-        <div class="value sub-value" id="grand-total-idr">-</div>
-      </div>
-    </div>
-    <p class="risk-verdict" id="hist-verdict">-</p>
-    <p class="sub" style="margin-top:10px;font-size:12px;">"Laba Rugi yang Terealisasi (USDT)" dan "ROI" disamakan dengan label di riwayat posisi Binance kamu — tinggal salin-tempel angkanya apa adanya, termasuk tanda minus dan simbol %. "Total keseluruhan" di atas menggabungkan PNL posisi yang <i>masih terbuka</i> (dari tabel sebelumnya) dengan akumulasi PNL yang <i>sudah direalisasikan</i> di sini.</p>
+  <details class="card" id="sec-gloss">
+    <summary><div class="step-head"><span class="num">?</span><div>
+      <h2>Kamus istilah</h2>
+      <p>Penjelasan singkat istilah trading yang dipakai di kalkulator ini.</p>
+    </div><span class="chev">›</span></div></summary>
+    <div class="in">
+      <dl class="gloss">
+        <dt>Long / Short</dt><dd>Long = untung kalau harga naik. Short = untung kalau harga turun.</dd>
+        <dt>Entry</dt><dd>Harga saat kamu masuk posisi. Kalau ada beberapa entry, dihitung harga rata-ratanya.</dd>
+        <dt>Margin</dt><dd>Uang kamu yang dijadikan jaminan untuk membuka posisi.</dd>
+        <dt>Leverage</dt><dd>Pengali posisi. Margin Rp30.000 dengan 50x = posisi senilai Rp1.500.000. Untung dan rugi ikut dikali.</dd>
+        <dt>Nilai posisi (notional)</dt><dd>Ukuran sebenarnya posisi kamu di pasar = margin × leverage.</dd>
+        <dt>Take profit (TP)</dt><dd>Harga target untuk mengambil untung.</dd>
+        <dt>Stop loss (SL)</dt><dd>Harga untuk menutup posisi saat rugi, supaya kerugian tidak membesar.</dd>
+        <dt>Isolated</dt><dd>Rugi maksimal posisi dibatasi margin posisi itu saja.</dd>
+        <dt>Cross</dt><dd>Seluruh saldo akun ikut jadi jaminan. Posisi lebih tahan, tapi rugi bisa memakan saldo lebih banyak.</dd>
+        <dt>Liquidation</dt><dd>Posisi ditutup paksa exchange karena jaminannya habis.</dd>
+        <dt>ROI</dt><dd>Untung/rugi dibanding margin. ROI +100% = untung sebesar margin.</dd>
+        <dt>Risk/Reward</dt><dd>Perbandingan potensi rugi dengan potensi untung. 1 : 2 = risiko Rp1 untuk potensi untung Rp2.</dd>
+        <dt>Breakeven</dt><dd>Stop loss dipindah ke harga entry, jadi kalau harga balik, posisi ditutup tanpa rugi dari harga (fee tetap ada).</dd>
+        <dt>Realized / Unrealized</dt><dd>Realized = hasil posisi yang sudah ditutup. Unrealized = hasil sementara posisi yang masih terbuka.</dd>
+        <dt>Funding rate</dt><dd>Biaya kecil yang dibayar/diterima berkala selama posisi futures terbuka.</dd>
+      </dl>
     </div>
   </details>
 
   <footer>
-    Kurs USD/IDR berubah tiap saat — angka default di atas hanya perkiraan, sesuaikan dengan kurs real-time sebelum dipakai. Perhitungan ini mengabaikan fee trading dan funding rate, jadi rugi aktual di exchange biasanya sedikit lebih besar dari angka di sini. Ini murni alat bantu hitung, bukan rekomendasi untuk mengikuti sinyal atau membuka posisi.
+    Kurs USD/IDR berubah tiap saat — angka default hanya perkiraan. Harga liquidation di sini adalah <b>perkiraan</b>, bukan angka resmi Binance. Funding rate tidak dihitung, dan fee hanya dihitung kalau kamu mengisinya di pengaturan lanjutan. Ini murni alat bantu hitung, bukan rekomendasi untuk mengikuti sinyal atau membuka posisi.
   </footer>
 </div>
+<div class="toast" id="toast"></div>
 
-<script>
-function fmtUSD(n){
-  return '$' + n.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
-}
-function fmtIDR(n){
-  return 'Rp ' + Math.round(n).toLocaleString('id-ID');
-}
-function fmtPct(n){
-  return (n>=0?'+':'') + n.toFixed(2) + '%';
-}
-function fmtPrice(n){
-  if (!isFinite(n)) return '-';
-  const a = Math.abs(n);
-  let decimals;
-  if (a >= 1000) decimals = 2;
-  else if (a >= 1) decimals = 2;
-  else if (a >= 0.01) decimals = 4;
-  else if (a >= 0.0001) decimals = 6;
-  else decimals = 8;
-  return n.toLocaleString('en-US', {minimumFractionDigits: decimals, maximumFractionDigits: decimals});
-}
-
-const INSTRUMENTS = {
-  kripto: {
-    panelTitle: 'Harga sinyal (USD)',
-    kursLabel: 'Kurs USD → IDR',
-    priceStep: '0.00001',
-    note: null,
-    defaultKurs: 17750
-  },
-  forex: {
-    panelTitle: 'Harga sinyal (kuotasi pair)',
-    kursLabel: 'Kurs mata uang kuotasi → IDR',
-    priceStep: '0.00001',
-    note: 'Forex: perkiraan harga liquidation di atas pakai rumus sederhana gaya kripto (tanpa maintenance margin). Broker forex nyata biasanya punya "stop-out level" sendiri (sering berhenti otomatis saat margin tersisa 20–50%, bukan tepat 0%), jadi anggap angka liquidation di sini sebagai perkiraan kasar, bukan angka pasti dari broker kamu. Kalau pair kuotasinya bukan USD (misal USD/JPY), sesuaikan kurs manual ke IDR.',
-    defaultKurs: 17750
-  },
-  saham: {
-    panelTitle: 'Harga sinyal (margin/CFD)',
-    kursLabel: 'Kurs mata uang saham → IDR',
-    priceStep: '0.01',
-    note: 'Saham (margin/CFD): leverage saham biasanya jauh lebih rendah (umumnya 2x–4x) karena aturan margin lebih ketat dibanding kripto. Rumus liquidation di sini masih pakai asumsi sederhana gaya kripto — margin call/forced-sell di broker saham sungguhan diatur aturan berbeda dan bisa dipicu lebih awal. Kalau saham dalam Rupiah, isi kurs = 1.',
-    defaultKurs: 17750
+<!-- ================= CORE: parsing & perhitungan (tanpa DOM) ================= -->
+<script id="core">
+/* ---------- Angka ---------- */
+function parseNum(str, opt){
+  opt = opt || {};
+  if (str === null || str === undefined) return NaN;
+  if (typeof str === 'number') return isFinite(str) ? str : NaN;
+  let s = String(str).replace(/[\s ]/g, '').replace(/^(rp\.?|\$|usdt?)/i, '').replace(/(usdt?|idr|rp)$/i, '');
+  if (!s) return NaN;
+  let neg = false;
+  if (/^[-−–]/.test(s)) { neg = true; s = s.slice(1); }
+  if (s[0] === '+') s = s.slice(1);
+  s = s.replace(/%$/, '');
+  if (!/^[\d.,]+$/.test(s)) return NaN;
+  const nc = (s.match(/,/g) || []).length, nd = (s.match(/\./g) || []).length;
+  if (nc && nd) {
+    if (s.lastIndexOf(',') > s.lastIndexOf('.')) s = s.replace(/\./g, '').replace(',', '.');
+    else s = s.replace(/,/g, '');
+  } else if (nc > 1) {
+    s = s.replace(/,/g, '');
+  } else if (nc === 1) {
+    const [a, b] = s.split(',');
+    // "97,500" = ribuan; "1,18" / "0,013" / "82,78" = desimal
+    if (!opt.decimalComma && a && a !== '0' && b.length === 3 && /^\d{1,3}$/.test(a)) s = a + b;
+    else s = (a || '0') + '.' + b;
+  } else if (nd > 1) {
+    s = s.replace(/\./g, '');
+  } else if (nd === 1 && opt.idr) {
+    const [a, b] = s.split('.');
+    if (a && a !== '0' && b.length === 3) s = a + b; // "16.800" -> 16800
   }
-};
-
-function applyInstrument(){
-  const inst = INSTRUMENTS[document.getElementById('instrument').value];
-  document.getElementById('signal-panel-title').textContent = inst.panelTitle;
-  document.getElementById('kurs-label').textContent = inst.kursLabel;
-  const noteEl = document.getElementById('instrument-note');
-  if (inst.note){
-    noteEl.style.display = 'block';
-    noteEl.innerHTML = '<b>Catatan:</b> ' + inst.note;
-  } else {
-    noteEl.style.display = 'none';
-  }
-  calc();
+  if (!s || s === '.') return NaN;
+  const v = parseFloat(s);
+  if (!isFinite(v)) return NaN;
+  return neg ? -v : v;
 }
 
-function calc(){
-  const modalRp = parseFloat(document.getElementById('modal').value) || 0;
-  const kurs = parseFloat(document.getElementById('kurs').value) || 1;
-  const alokasi = parseFloat(document.getElementById('alokasi').value) || 0;
-  const lev = parseFloat(document.getElementById('lev').value) || 1;
-  const entry = parseFloat(document.getElementById('entry').value) || 0;
-  const tp1 = parseFloat(document.getElementById('tp1').value) || 0;
-  const tp2 = parseFloat(document.getElementById('tp2').value) || 0;
-  const tp3 = parseFloat(document.getElementById('tp3').value) || 0;
-  const sl = parseFloat(document.getElementById('sl').value) || 0;
-  const marginMode = document.getElementById('margin-mode').value;
-  const marginInputMode = document.getElementById('margin-input-mode').value;
-  const arah = document.getElementById('arah').value; // 'long' atau 'short'
-  const dir = arah === 'short' ? -1 : 1;
-
-  const modalUsd = modalRp / kurs;
-
-  let marginUsd;
-  if (marginInputMode === 'usd'){
-    marginUsd = parseFloat(document.getElementById('margin-manual-usd').value) || 0;
-  } else if (marginInputMode === 'rp'){
-    marginUsd = (parseFloat(document.getElementById('margin-manual-rp').value) || 0) / kurs;
-  } else {
-    marginUsd = modalUsd * (alokasi/100);
+function extractNums(str){
+  const out = [];
+  const re = /[-−]?\d[\d.,]*/g;
+  let m;
+  while ((m = re.exec(str))) {
+    let tok = m[0];
+    const end = m.index + tok.length;
+    tok = tok.replace(/[.,]+$/, '');
+    const after = str.slice(end);
+    const isPct = /^\s*%/.test(after);
+    const isX = /^\s*[x×](?![a-z])/i.test(after);
+    const neg = /^[-−]/.test(tok);
+    tok = tok.replace(/^[-−]/, '');
+    const v = parseNum(tok);
+    if (isFinite(v)) out.push({ v: (isPct && neg) ? -v : v, pct: isPct, x: isX });
   }
-  const marginRp = marginUsd * kurs;
-  const notionalUsd = marginUsd * lev;
-  const notionalRp = notionalUsd * kurs;
+  return out;
+}
 
-  // Cap = jumlah dana maksimum yang bisa habis sebelum posisi ditutup paksa.
-  // Isolated: dibatasi cuma margin posisi ini. Cross: bisa "menyedot" seluruh modal.
-  const cap = marginMode === 'cross' ? modalUsd : marginUsd;
-  const liqFraction = (marginUsd > 0 && lev > 0) ? cap / (marginUsd * lev) : 1;
-  // Long: liquidated kalau harga TURUN. Short: liquidated kalau harga NAIK.
-  const liqPrice = entry * (1 - dir * liqFraction);
-  const liqUnreachable = liqFraction >= 1;
+/* ---------- Parser signal Telegram ---------- */
+function parseSignal(raw){
+  const r = { symbol:'', side:'', marginMode:'', leverage:null, amountPct:null, amountLabel:'',
+              entries:[], tps:[], sl:null, trailing:{ type:'', trigger:null, raw:'' },
+              missing:[], warnings:[], sideHint:'' };
+  if (!raw || !String(raw).trim()) { r.missing = ['symbol','side','marginMode','leverage','amountPct','entries','tps','sl']; return r; }
 
-  document.getElementById('margin-usd').textContent = fmtUSD(marginUsd);
-  document.getElementById('ringkasan-title').textContent = 'Ringkasan posisi (' + (dir === 1 ? 'Long' : 'Short') + ')';
+  let text = String(raw).replace(/\r/g, '')
+    .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{2190}-\u{21FF}\u{25A0}-\u{25FF}\u{FE0F}\u{200D}\u{20E3}]/gu, ' ');
+  const lines = text.split('\n').map(l => l.replace(/[*_`~|•·▪▫►▶➤➜⇒«»"]/g, ' ').replace(/[ \t ]+/g, ' ').trim());
+  const full = lines.join('\n');
+  let m;
 
-  // Field bantuan yang berubah tergantung mode input margin
-  const alokasiHelp = document.getElementById('alokasi-help');
-  const marginUsdHelp = document.getElementById('margin-usd-help');
-  const marginRpHelp = document.getElementById('margin-rp-help');
-  if (modalRp > 0){
-    const efektifPct = modalUsd > 0 ? (marginUsd / modalUsd * 100) : 0;
-    alokasiHelp.innerHTML = `= <b style="color:var(--text);">${fmtIDR(marginRp)}</b> ditaruh di posisi ini, sisa <b style="color:var(--text);">${fmtIDR(modalRp - marginRp)}</b> tetap aman di modal kamu.`;
-    marginUsdHelp.innerHTML = `Setara <b style="color:var(--text);">${fmtIDR(marginRp)}</b>, atau <b style="color:var(--text);">${efektifPct.toFixed(3)}%</b> dari modal kamu.`;
-    marginRpHelp.innerHTML = `Setara <b style="color:var(--text);">${fmtUSD(marginUsd)}</b>, atau <b style="color:var(--text);">${efektifPct.toFixed(3)}%</b> dari modal kamu.`;
-  } else {
-    alokasiHelp.textContent = '';
-    marginUsdHelp.textContent = '';
-    marginRpHelp.textContent = '';
+  // Symbol
+  if ((m = full.match(/#?\b([A-Z0-9]{1,20})\s*\/\s*(USDT|USDC|BUSD|FDUSD|USD|BTC|ETH)\b/i))) r.symbol = (m[1] + '/' + m[2]).toUpperCase();
+  else if ((m = full.match(/#([A-Z0-9]{1,20}?)(USDT|USDC|BUSD|FDUSD)\b/i))) r.symbol = (m[1] + '/' + m[2]).toUpperCase();
+  else if ((m = full.match(/\b([A-Z0-9]{2,20})(USDT|USDC|BUSD|FDUSD)(?:\.P|PERP)?\b/))) r.symbol = (m[1] + '/' + m[2]).toUpperCase();
+  else if ((m = full.match(/(?:pair|coin|symbol|simbol|koin)\s*[:\-]\s*#?([A-Z0-9]{1,20})\b/i))) r.symbol = m[1].toUpperCase();
+
+  // Arah
+  const hasS = s => /\b(short|sell)\b/i.test(s), hasL = s => /\b(long|buy)\b/i.test(s);
+  for (const l of lines) {
+    if (/(type|signal|sinyal|direction|arah|posisi|position|side|trade)/i.test(l) && hasS(l) !== hasL(l)) { r.side = hasS(l) ? 'short' : 'long'; break; }
   }
-  document.getElementById('margin-idr').textContent = fmtIDR(marginRp);
-  document.getElementById('notional-usd').textContent = fmtUSD(notionalUsd);
-  document.getElementById('notional-idr').textContent = fmtIDR(notionalRp);
+  if (!r.side && hasS(full) !== hasL(full)) r.side = hasS(full) ? 'short' : 'long';
 
-  const marginModeHelp = document.getElementById('margin-mode-help');
-  if (marginMode === 'cross'){
-    marginModeHelp.innerHTML = 'Cross: kalau posisi ini mulai rugi, exchange bisa otomatis menyedot sisa modal kamu (<b style="color:var(--text);">' + fmtIDR(modalRp) + '</b>) sebagai jaminan tambahan sebelum benar-benar liquidated.';
-  } else {
-    marginModeHelp.innerHTML = 'Isolated: kalau kena liquidation, cuma margin posisi ini (<b style="color:var(--text);">' + fmtIDR(marginRp) + '</b>) yang hilang, sisa modal kamu tidak tersentuh.';
+  // Mode margin
+  const isCross = /\bcross(ed)?\b/i.test(full), isIso = /\bisolated?\b/i.test(full);
+  if (isCross !== isIso) r.marginMode = isCross ? 'cross' : 'isolated';
+
+  // Leverage
+  let lev = null;
+  for (const l of lines) {
+    if (!/lev/i.test(l)) continue;
+    m = l.match(/(\d+(?:[.,]\d+)?)\s*[x×](?![a-z])/i) || l.match(/[x×]\s*(\d+(?:[.,]\d+)?)/i) || l.match(/lev\w*\s*[:\-]?\s*(?:cross|isolated)?\s*\(?\s*(\d+(?:[.,]\d+)?)/i);
+    if (m) { lev = parseNum(m[1]); break; }
+  }
+  if (lev === null && (m = full.match(/\b(\d{1,3})\s*[x×](?![a-z0-9])/i))) lev = parseNum(m[1]);
+  if (lev !== null && lev >= 1 && lev <= 250) r.leverage = lev;
+
+  // Amount
+  if ((m = full.match(/\b(amount|jumlah|size|margin|risk|risiko|modal|alokasi|allocation|capital|invest\w*)\s*[:=\-]?\s*(\d+(?:[.,]\d+)?)\s*%/i))) {
+    r.amountPct = parseNum(m[2], { decimalComma: true });
+    r.amountLabel = m[1];
   }
 
-  document.getElementById('liq-price').textContent = (entry && !liqUnreachable) ? fmtPrice(liqPrice) : (entry ? 'nyaris tidak mungkin' : '-');
-  document.getElementById('liq-price-note').textContent = liqUnreachable
-    ? 'dengan Cross, seluruh modal jadi backstop — hampir tidak akan ke-liquidate oleh SL wajar'
-    : 'berdasarkan entry, leverage & mode margin';
+  // Bagian entry / TP / SL / trailing
+  const reTrail = /trailing/i;
+  const reSL = /\b(stop[\s-]*loss|stop|sl)(?![a-z])/i;
+  const reEntry = /\b(entry|entries|enter|buy\s*zone|sell\s*zone)(?![a-z])|\bmasuk\b/i;
+  const reTP = /\b(take[\s-]*profits?|targets?|tp)(?![a-z])/i;
+  const reStrip = /^.*?\b(take[\s-]*profits?|targets?|tp|entries|entry|enter|buy\s*zone|sell\s*zone|stop[\s-]*loss|stop|sl)(?![a-z])\s*(targets?|zone|price|prices|harga|levels?)?\s*(?:\(?\d{1,2}\)?(?![\d.,]))?\s*[:=\-–]?\s*/i;
+  const reIdx = /^\(?(?:tp|target|entry|e|t)?\s*\d{1,2}(?:\s*[.)](?=\s)|\)|\s*[:\-–=]|\s)\s*(?=\$?\d)/i;
 
-  document.getElementById('warning').classList.toggle('show', sl > 0 && entry > 0 && !liqUnreachable && (dir === 1 ? sl < liqPrice : sl > liqPrice));
+  function parseTrail(low){
+    if (/break\s*-?\s*even|\bbep?\b/.test(low)) r.trailing.type = 'breakeven';
+    else if (/moving\s*2|2\s*-?\s*target/.test(low)) { r.trailing.type = 'unknown'; r.trailing.raw = 'Moving 2-Target'; }
+    else if (/moving/.test(low)) r.trailing.type = 'moving';
+    else if (/\b(without|none|off|disabled|tidak ada|no)\b/.test(low) && !r.trailing.type) r.trailing.type = 'none';
+    const t = low.match(/(?:target|tp)\s*\(?\s*(\d{1,2})\s*\)?/);
+    if (t) r.trailing.trigger = parseInt(t[1], 10);
+  }
+  function take(sec, nums){
+    const prices = nums.filter(n => !n.pct && !n.x && n.v > 0);
+    const pct = nums.find(n => n.pct && n.v > 0);
+    if (sec === 'entry') prices.forEach(p => r.entries.push({ price:p.v, pct: (prices.length === 1 && pct) ? pct.v : null }));
+    else if (sec === 'tp') prices.forEach(p => r.tps.push({ price:p.v, pct: (prices.length === 1 && pct) ? pct.v : null }));
+    else if (sec === 'sl' && prices.length && r.sl === null) r.sl = prices[0].v;
+  }
 
-  const liqWarning = document.getElementById('liq-warning');
-  const liqTitle = document.getElementById('liq-warning-title');
-  const liqBody = document.getElementById('liq-warning-body');
-  if (entry > 0 && lev > 0){
-    let level, levelClass;
-    if (lev >= 40){ level = 'Sangat tinggi'; levelClass = ''; }
-    else if (lev >= 15){ level = 'Tinggi'; levelClass = 'amber'; }
-    else { level = 'Sedang'; levelClass = 'amber'; }
-    liqWarning.classList.remove('amber');
-    if (levelClass) liqWarning.classList.add(levelClass);
-    const arahLabel = dir === 1 ? 'Long' : 'Short';
-    const arahGerak = dir === 1 ? 'turun' : 'naik';
-    liqTitle.textContent = 'Risiko leverage: ' + level + ' (' + lev + 'x, ' + arahLabel + ', ' + (marginMode==='cross'?'Cross':'Isolated') + ')';
-    if (liqUnreachable){
-      liqBody.innerHTML = 'Dengan mode <b>Cross</b> dan alokasi sekecil ini, seluruh modal kamu (' + fmtIDR(modalRp) + ') jadi jaminan cadangan — posisi ' + arahLabel + ' hampir tidak akan ke-liquidate oleh pergerakan harga yang wajar. Tapi ini <b>bukan berarti aman</b>: kalau harga terus melawan tanpa henti, seluruh modal kamu bisa habis pelan-pelan sebelum liquidation "resmi" terjadi. Tetap pasang SL supaya kerugian terbatas.';
+  let sec = '';
+  for (const line of lines) {
+    if (!line) continue;
+    const low = line.toLowerCase();
+    if (reTrail.test(low)) { sec = 'trail'; parseTrail(low); continue; }
+    if (sec === 'trail' && (/^(trigger|activation|aktivasi|type|mode)\b/.test(low) || (/^stop\b/.test(low) && !/stop[\s-]*loss/.test(low) && !/\d+[.,]\d+/.test(low)))) { parseTrail(low); continue; }
+    let head = '';
+    if (reSL.test(low)) head = 'sl';
+    else if (reEntry.test(low)) head = 'entry';
+    else if (reTP.test(low)) head = 'tp';
+    if (head) {
+      sec = head;
+      let rest = line.replace(reStrip, '');
+      rest = rest.replace(/\b(tp|target|entry|sl)\s*\d{1,2}\s*[:=\-–]/gi, ' ');
+      take(head, extractNums(rest));
+      continue;
+    }
+    if (!sec || sec === 'trail') continue;
+    const rest = line.replace(/^\$/, '').replace(reIdx, '').replace(/^\$/, '');
+    if (/^\d/.test(rest)) take(sec, extractNums(rest));
+    else if (/[a-z]{3,}\s*[:=]/i.test(line)) sec = '';
+  }
+
+  // Kalimat "move SL to entry after TP1"
+  if (!r.trailing.type && (m = full.match(/(move|geser|pindah\w*)\s+(?:the\s+)?(sl|stop[\s-]*loss|stop)[^\n]*?(entry|break\s*-?even|\bbep?\b)[^\n]*/i))) {
+    r.trailing.type = 'breakeven';
+    const t = m[0].match(/(?:tp|target)\s*\(?\s*(\d{1,2})/i);
+    if (t) r.trailing.trigger = parseInt(t[1], 10);
+  }
+
+  // Validasi konsistensi (tidak menebak, hanya memberi petunjuk)
+  if (r.entries.length && r.tps.length) {
+    const ePrices = r.entries.map(e => e.price);
+    const eMin = Math.min(...ePrices), eMax = Math.max(...ePrices);
+    const below = r.tps.every(t => t.price < eMin), above = r.tps.every(t => t.price > eMax);
+    const hint = below ? 'short' : (above ? 'long' : '');
+    if (!r.side && hint) r.sideHint = hint;
+    if (r.side && hint && hint !== r.side) r.warnings.push(`Arah tertulis ${r.side.toUpperCase()}, tapi posisi TP terhadap entry lebih cocok untuk ${hint.toUpperCase()}. Cek ulang signal.`);
+    if (r.side && r.sl !== null) {
+      if (r.side === 'long' && r.sl >= eMin) r.warnings.push('Untuk LONG, stop loss seharusnya di bawah harga entry. Cek angka SL.');
+      if (r.side === 'short' && r.sl <= eMax) r.warnings.push('Untuk SHORT, stop loss seharusnya di atas harga entry. Cek angka SL.');
+    }
+  }
+  if (r.trailing.type === 'unknown') r.warnings.push(`Trailing "${r.trailing.raw}" belum didukung simulasi — pilih manual di langkah 2.`);
+  if ((r.trailing.type === 'breakeven' || r.trailing.type === 'moving') && !r.trailing.trigger) r.warnings.push('Trailing stop terbaca, tapi pemicunya (trigger) tidak terbaca. Pilih TP pemicu secara manual di langkah 2.');
+
+  if (!r.symbol) r.missing.push('symbol');
+  if (!r.side) r.missing.push('side');
+  if (!r.marginMode) r.missing.push('marginMode');
+  if (r.leverage === null) r.missing.push('leverage');
+  if (r.amountPct === null) r.missing.push('amountPct');
+  if (!r.entries.length) r.missing.push('entries');
+  if (!r.tps.length) r.missing.push('tps');
+  if (r.sl === null) r.missing.push('sl');
+  return r;
+}
+
+/* ---------- Simulasi posisi ---------- */
+/* p = { side, entries:[{price, alloc}], allocMode, tps:[{price, close}], sl, lev, marginMode,
+         saldoUsd, kurs, amountMode:'margin'|'risk'|'manual', amountPct, manualMarginUsd, feePct, mmrPct,
+         trailing:{type, trigger} } — semua harga & nominal dalam USD(T) */
+function simulate(p){
+  const out = { errors:[], warnings:[] };
+  const dir = p.side === 'short' ? -1 : (p.side === 'long' ? 1 : 0);
+  if (!dir) out.errors.push('Pilih arah posisi: Long atau Short (langkah 2).');
+  if (!(p.kurs > 0)) out.errors.push('Kurs USD → IDR harus lebih dari 0 (langkah 3).');
+  if (!(p.lev > 0)) out.errors.push('Leverage harus lebih dari 0 (langkah 3).');
+  const entries = (p.entries || []).filter(e => e.price > 0);
+  if (!entries.length) out.errors.push('Isi minimal satu harga entry (langkah 2).');
+  let weights = [];
+  if (entries.length) {
+    if (p.allocMode === 'manual') {
+      const sum = entries.reduce((s, e) => s + (e.alloc > 0 ? e.alloc : 0), 0);
+      if (Math.abs(sum - 100) > 0.01) out.errors.push(`Total porsi modal entry harus 100% (sekarang ${+sum.toFixed(2)}%) (langkah 2).`);
+      weights = entries.map(e => (e.alloc > 0 ? e.alloc : 0) / 100);
     } else {
-      const jarakPct = liqFraction * 100;
-      liqBody.innerHTML = 'Posisi <b>' + arahLabel + '</b> ini liquidated kalau harga <b>' + arahGerak + ' ' + jarakPct.toFixed(2) + '%</b> dari entry. Dari entry ' + fmtPrice(entry) + ', posisi akan <b>liquidated di harga ' + fmtPrice(liqPrice) + '</b> — di titik itu ' + (marginMode==='cross' ? '<b>seluruh modal kamu</b> (' + fmtIDR(modalRp) + ', bukan cuma margin posisi ini)' : 'margin <b>di posisi ini</b> (' + fmtIDR(marginRp) + ', bukan seluruh modal kamu)') + ' habis total.';
+      weights = entries.map(() => 1 / entries.length);
     }
-  } else {
-    liqWarning.classList.remove('show');
+  }
+  const saldoUsd = p.saldoUsd > 0 ? p.saldoUsd : 0;
+  if (p.amountMode !== 'manual') {
+    if (!(saldoUsd > 0)) out.errors.push('Isi saldo akun (langkah 3).');
+    if (!(p.amountPct > 0)) out.errors.push('Isi persentase saldo lebih dari 0 (langkah 3).');
+  } else if (!(p.manualMarginUsd > 0)) out.errors.push('Isi margin manual lebih dari 0 (langkah 3).');
+  if (out.errors.length) return out;
+
+  const f = Math.max(0, p.feePct || 0) / 100;
+  const mmr = Math.min(0.5, Math.max(0, p.mmrPct || 0) / 100);
+  const lev = p.lev;
+  const invSum = entries.reduce((s, e, i) => s + weights[i] / e.price, 0);
+  const avg = 1 / invSum;
+  const sl = p.sl > 0 ? p.sl : null;
+
+  let margin;
+  if (p.amountMode === 'margin') margin = saldoUsd * p.amountPct / 100;
+  else if (p.amountMode === 'manual') margin = p.manualMarginUsd;
+  else {
+    if (!sl) { out.errors.push('Mode "% saldo sebagai batas rugi" butuh harga stop loss (langkah 2).'); return out; }
+    const perQty = dir * (avg - sl) + f * (avg + sl);
+    if (!(perQty > 0)) { out.errors.push('Stop loss ada di sisi untung, jadi ukuran posisi berbasis risiko tidak bisa dihitung. Cek arah posisi & harga SL.'); return out; }
+    const riskUsd = saldoUsd * p.amountPct / 100;
+    margin = (riskUsd / perQty) * avg / lev;
+  }
+  const notional = margin * lev;
+  const qty = notional / avg;
+  const ents = entries.map((e, i) => ({ price:e.price, weight:weights[i], margin:margin * weights[i], notional:notional * weights[i], qty:notional * weights[i] / e.price }));
+
+  // Perkiraan liquidation (pendekatan, bukan rumus resmi exchange)
+  const collateral = p.marginMode === 'cross' ? Math.max(saldoUsd, margin) : margin;
+  let liq;
+  if (dir === 1) { const L = (qty * avg - collateral) / (qty * (1 - mmr)); liq = L > 0 ? L : null; }
+  else liq = (qty * avg + collateral) / (qty * (1 + mmr));
+  const lossCap = collateral;
+  const beyondLiq = price => liq !== null && (dir === 1 ? price <= liq : price >= liq);
+
+  function pnlAt(price, frac){
+    if (beyondLiq(price)) return { pnl: -lossCap * frac, gross: -lossCap * frac, fees: 0, liquidated: true };
+    const q = qty * frac;
+    const gross = dir * (price - avg) * q;
+    const fees = f * avg * q + f * price * q;
+    return { pnl: gross - fees, gross, fees, liquidated: false };
+  }
+  function row(label, kind, price){
+    const r = pnlAt(price, 1);
+    return { label, kind, price, movePct: (price - avg) / avg * 100, pnl: r.pnl, fees: r.fees, liquidated: r.liquidated,
+             roi: margin > 0 ? r.pnl / margin * 100 : 0,
+             saldoAfter: saldoUsd > 0 ? saldoUsd + r.pnl : null,
+             saldoPct: saldoUsd > 0 ? r.pnl / saldoUsd * 100 : null };
   }
 
-  const targets = [
-    {label:'Take profit 1', price: tp1, tag:'tp'},
-    {label:'Take profit 2', price: tp2, tag:'tp'},
-    {label:'Take profit 3', price: tp3, tag:'tp'},
-    {label:'Stop loss', price: sl, tag:'sl'}
-  ];
+  const tpsIn = (p.tps || []).filter(t => t.price > 0);
+  const tps = tpsIn.map((t, i) => row('TP' + (i + 1), 'tp', t.price));
+  tps.forEach((t, i) => { if (dir * (t.price - avg) <= 0) out.warnings.push(`TP${i + 1} (${t.price}) ada di sisi rugi untuk posisi ${p.side.toUpperCase()}. Cek harga TP atau arah posisi.`); });
+  const slRes = sl ? row('SL', 'sl', sl) : null;
+  if (slRes && dir * (sl - avg) >= 0) out.warnings.push(`Stop loss ada di sisi untung untuk posisi ${p.side.toUpperCase()}. Cek harga SL atau arah posisi.`);
+  if (saldoUsd > 0 && margin > saldoUsd + 1e-9) out.warnings.push('Margin yang dibutuhkan lebih besar dari saldo akun. Posisi ini tidak bisa dibuka dengan saldo sekarang — kecilkan persentase atau naikkan leverage.');
 
-  function computeOutcome(price, marginOverride){
-    const m = marginOverride !== undefined ? marginOverride : marginUsd;
-    const thisCap = marginMode === 'cross' ? modalUsd : m;
-    const rawPctPrice = (price - entry) / entry * 100;
-    const pctMargin = dir * rawPctPrice * lev;
-    let pnlUsd = m * (pctMargin/100);
-    let liquidated = false;
-    if (pnlUsd <= -thisCap){
-      pnlUsd = -thisCap;
-      liquidated = true;
+  // Partial TP + trailing
+  const closes = tpsIn.map(t => (t.close > 0 ? t.close : 0));
+  const closeSum = closes.reduce((s, c) => s + c, 0);
+  const partialOk = tpsIn.length > 0 && Math.abs(closeSum - 100) < 0.01;
+  const trail = p.trailing || {};
+  const trig = trail.trigger > 0 ? trail.trigger : 1;
+  function stopAfter(k, tr){
+    tr = tr || trail;
+    const tg = tr.trigger > 0 ? tr.trigger : 1;
+    if (tr.type === 'breakeven' && k >= tg) return { price: avg, label: 'entry (breakeven)', kind: 'be' };
+    if (tr.type === 'moving' && k >= tg) return k - 1 >= 1 ? { price: tpsIn[k - 2].price, label: 'TP' + (k - 1), kind: 'be' } : { price: avg, label: 'entry (breakeven)', kind: 'be' };
+    return sl ? { price: sl, label: 'SL awal', kind: 'sl' } : null;
+  }
+  function scenarios(tr){
+    const list = [];
+    let realized = 0, closed = 0;
+    for (let k = 1; k <= tpsIn.length; k++) {
+      const c = closes[k - 1] / 100;
+      realized += pnlAt(tpsIn[k - 1].price, c).pnl;
+      closed += c;
+      const remaining = Math.max(0, 1 - closed);
+      const stop = stopAfter(k, tr);
+      let reversal = null;
+      if (remaining > 1e-9 && stop) {
+        const rr = pnlAt(stop.price, remaining);
+        reversal = { stop, pnl: rr.pnl, total: realized + rr.pnl, liquidated: rr.liquidated };
+      }
+      list.push({ k, tpPrice: tpsIn[k - 1].price, closedPct: closed * 100, remainingPct: remaining * 100, realized, reversal });
+      if (remaining <= 1e-9) break; // posisi sudah habis ditutup
     }
-    return {pctPrice: rawPctPrice, pnlUsd, pnlRp: pnlUsd * kurs, liquidated};
+    return list;
+  }
+  const scen = partialOk ? scenarios(trail) : [];
+  const scenNoTrail = (partialOk && trail.type && trail.type !== 'none') ? scenarios({ type:'none' }) : [];
+
+  // Risk / reward
+  let rr = null;
+  if (slRes && slRes.pnl < 0) {
+    const risk = -slRes.pnl;
+    rr = { risk, list: tps.map(t => ({ label: t.label, reward: t.pnl, ratio: t.pnl / risk })),
+           plan: partialOk && scen.length ? { reward: scen[scen.length - 1].realized, ratio: scen[scen.length - 1].realized / risk } : null };
   }
 
-  const cards = document.getElementById('outcome-cards');
-  cards.innerHTML = '';
-  if (entry > 0 && sl > 0){
-    const o = computeOutcome(sl);
-    const sisaModal = modalRp + o.pnlRp;
-    const div = document.createElement('div');
-    div.className = 'stat stat-loss';
-    div.innerHTML = `
-      <div class="label">Kalau kena stop loss</div>
-      <div class="value">- ${fmtIDR(Math.abs(o.pnlRp))}</div>
-      <div class="value sub-value">${o.liquidated ? (marginMode === 'cross' ? 'liquidated — seluruh modal jadi jaminan' : 'margin di posisi ini habis (bukan seluruh modal kamu)') : fmtUSD(Math.abs(o.pnlUsd)) + ' rugi'}</div>
-      <div class="value sub-value" style="margin-top:6px;color:var(--text);">Sisa modal: <b>${fmtIDR(sisaModal)}</b></div>
-    `;
-    cards.appendChild(div);
-  }
-  [{p:tp1,n:'TP1'},{p:tp2,n:'TP2'},{p:tp3,n:'TP3'}].forEach(t => {
-    if (!entry || !t.p) return;
-    const o = computeOutcome(t.p);
-    const modalJadi = modalRp + o.pnlRp;
-    const div = document.createElement('div');
-    div.className = 'stat stat-profit';
-    div.innerHTML = `
-      <div class="label">Kalau ${t.n} tercapai</div>
-      <div class="value">+ ${fmtIDR(o.pnlRp)}</div>
-      <div class="value sub-value">+ ${fmtUSD(o.pnlUsd)}</div>
-      <div class="value sub-value" style="margin-top:6px;color:var(--text);">Modal jadi: <b>${fmtIDR(modalJadi)}</b></div>
-    `;
-    cards.appendChild(div);
+  Object.assign(out, {
+    ok: true, dir, avg, qty, margin, notional, lev, entries: ents, saldoUsd, kurs: p.kurs, fee: f, mmr,
+    marginPctSaldo: saldoUsd > 0 ? margin / saldoUsd * 100 : null,
+    freeSaldo: saldoUsd > 0 ? saldoUsd - margin : null,
+    liq: { price: liq, distPct: liq !== null ? (liq - avg) / avg * 100 : null, collateral, mode: p.marginMode,
+           slBeyond: !!(sl && liq !== null && beyondLiq(sl)) },
+    tps, sl: slRes, closes, closeSum, partialOk, scen, scenNoTrail, trailing: { type: trail.type || 'none', trigger: trig, stopAfter },
+    rr, riskPctSaldo: (slRes && saldoUsd > 0) ? -slRes.pnl / saldoUsd * 100 : null
   });
-
-  const rows = document.getElementById('rows');
-  rows.innerHTML = '';
-  targets.forEach(t => {
-    if (!entry || !t.price) return;
-    const o = computeOutcome(t.price);
-    const isProfit = o.pnlUsd >= 0;
-
-    const tr = document.createElement('tr');
-    tr.innerHTML = `
-      <td><span class="tag ${t.tag==='tp'?'tag-tp':'tag-sl'}">${t.tag==='tp'?'TP':'SL'}</span> ${t.label}</td>
-      <td>${fmtPrice(t.price)}</td>
-      <td>${fmtPct(o.pctPrice)}</td>
-      <td>
-        <span class="${isProfit?'pnl-pos':'pnl-neg'}">${isProfit?'+':''}${fmtUSD(o.pnlUsd)}${o.liquidated?' (liquidasi)':''}</span>
-        <div class="idr-line">${isProfit?'+':''}${fmtIDR(o.pnlRp)}</div>
-      </td>
-    `;
-    rows.appendChild(tr);
-  });
-
-  const compareBody = document.getElementById('compare-rows');
-  compareBody.innerHTML = '';
-  if (entry > 0){
-    const allocList = [1, 5, 10, 25, 50, 100];
-    if (!allocList.includes(Math.round(alokasi))) allocList.push(alokasi);
-    allocList.sort((a,b) => a-b);
-
-    allocList.forEach(pct => {
-      const m = modalUsd * (pct/100);
-      const n = m * lev;
-
-      let tp1Cell = '<span style="color:var(--muted);">-</span>';
-      if (tp1){
-        const o = computeOutcome(tp1, m);
-        tp1Cell = `<span class="pnl-pos">+${fmtIDR(o.pnlRp)}</span><div class="compare-usd">+${fmtUSD(o.pnlUsd)}</div>`;
-      }
-      let slCell = '<span style="color:var(--muted);">-</span>';
-      if (sl){
-        const o = computeOutcome(sl, m);
-        const sisa = modalRp + o.pnlRp;
-        slCell = `<span class="pnl-neg">-${fmtIDR(Math.abs(o.pnlRp))}</span><div class="compare-usd">${o.liquidated ? 'liquidasi' : '-'+fmtUSD(Math.abs(o.pnlUsd))}</div><div class="compare-usd">sisa modal ${fmtIDR(sisa)}</div>`;
-      }
-
-      const tr2 = document.createElement('tr');
-      if (Math.round(pct) === Math.round(alokasi)) tr2.classList.add('active-row');
-      if (pct === 100) tr2.classList.add('full-alloc');
-      tr2.innerHTML = `
-        <td style="text-align:left;">${pct}% modal</td>
-        <td>${fmtIDR(m*kurs)}</td>
-        <td>${fmtIDR(n*kurs)}</td>
-        <td>${tp1Cell}</td>
-        <td>${slCell}</td>
-      `;
-      compareBody.appendChild(tr2);
-    });
-  }
+  return out;
 }
 
-['modal','kurs','alokasi','lev','entry','tp1','tp2','tp3','sl','margin-manual-usd','margin-manual-rp'].forEach(id => {
-  document.getElementById(id).addEventListener('input', calc);
-});
-document.getElementById('instrument').addEventListener('change', applyInstrument);
-document.getElementById('margin-mode').addEventListener('change', calc);
-document.getElementById('arah').addEventListener('change', calc);
-
-function applyMarginInputMode(){
-  const mode = document.getElementById('margin-input-mode').value;
-  document.getElementById('field-alokasi').style.display = mode === 'persen' ? 'block' : 'none';
-  document.getElementById('field-margin-usd').style.display = mode === 'usd' ? 'block' : 'none';
-  document.getElementById('field-margin-rp').style.display = mode === 'rp' ? 'block' : 'none';
-  calc();
-}
-document.getElementById('margin-input-mode').addEventListener('change', applyMarginInputMode);
-applyMarginInputMode();
-applyInstrument();
-
-function setTheme(theme){
-  document.body.setAttribute('data-theme', theme);
-  document.getElementById('theme-dark').classList.toggle('active', theme === 'dark');
-  document.getElementById('theme-light').classList.toggle('active', theme === 'light');
-}
-document.getElementById('theme-dark').addEventListener('click', () => setTheme('dark'));
-document.getElementById('theme-light').addEventListener('click', () => setTheme('light'));
-
-/* ================= TOTAL POSISI TERBUKA ================= */
-let positions = [
-  {id: 1, symbol: 'BTCUSDT', side: 'long', lev: 20, entry: 79800, mark: 79900.6, qty: 0.05, margin: 200}
-];
-let positionIdSeq = 2;
-
-let tradeHistory = [
-  {id: 1, symbol: 'UAIUSDT', side: 'long', lev: 50, pnl: -2.15, roi: '-82,78%'}
-];
-let historyIdSeq = 2;
-
-function getKurs(){
-  return parseFloat(document.getElementById('kurs').value) || 1;
-}
-
+/* ---------- Posisi terbuka & riwayat ---------- */
 function calcPositionPNL(p){
   const dir = p.side === 'short' ? -1 : 1;
   const pnlUsd = dir * (p.mark - p.entry) * p.qty;
   const roi = p.margin > 0 ? pnlUsd / p.margin : 0;
-  const notionalUsd = p.qty * p.mark;
-  return {pnlUsd, roi, notionalUsd};
+  return { pnlUsd, roi, notionalUsd: p.qty * p.mark };
+}
+function historyStats(list){
+  const s = { count: list.length, wins: 0, losses: 0, flat: 0, profit: 0, loss: 0, net: 0 };
+  list.forEach(h => {
+    const v = h.pnl || 0;
+    s.net += v;
+    if (v > 0) { s.wins++; s.profit += v; }
+    else if (v < 0) { s.losses++; s.loss += v; }
+    else s.flat++;
+  });
+  s.winRate = (s.wins + s.losses) > 0 ? s.wins / (s.wins + s.losses) * 100 : null;
+  s.avgProfit = s.wins ? s.profit / s.wins : null;
+  s.avgLoss = s.losses ? s.loss / s.losses : null;
+  return s;
+}
+if (typeof module !== 'undefined') module.exports = { parseNum, extractNums, parseSignal, simulate, calcPositionPNL, historyStats };
+</script>
+
+<!-- ================= UI ================= -->
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+
+/* ---------- Format ---------- */
+function fmtUSD(n){
+  if (!isFinite(n)) return '-';
+  const a = Math.abs(n), d = (a > 0 && a < 0.1) ? 4 : 2;
+  return (n < 0 && a >= 0.00005 ? '-' : '') + '$' + a.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+}
+function fmtIDR(n){
+  if (!isFinite(n)) return '-';
+  const r = Math.round(Math.abs(n));
+  return (n < 0 && r > 0 ? '-' : '') + 'Rp ' + r.toLocaleString('id-ID');
+}
+const sUSD = n => (n > 0 ? '+' : '') + fmtUSD(n);
+const sIDR = n => (n > 0 && Math.round(n) > 0 ? '+' : '') + fmtIDR(n);
+function fmtPct(n, d){ if (!isFinite(n)) return '-'; d = d == null ? 2 : d; return (n > 0 ? '+' : '') + n.toFixed(d).replace('.', ',') + '%'; }
+function fmtP(n, d){ if (!isFinite(n)) return '-'; d = d == null ? 2 : d; return n.toFixed(d).replace('.', ',') + '%'; }
+function fmtPrice(n){
+  if (n === null || !isFinite(n)) return '-';
+  const a = Math.abs(n);
+  const d = a === 0 ? 2 : Math.min(10, Math.max(2, 4 - Math.floor(Math.log10(a))));
+  return n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+}
+function fmtQty(n){
+  if (!isFinite(n)) return '-';
+  const a = Math.abs(n);
+  const d = a >= 1000 ? 0 : a >= 1 ? 3 : Math.min(8, 3 - Math.floor(Math.log10(a || 1)));
+  return n.toLocaleString('en-US', { maximumFractionDigits: d });
+}
+const cls = n => n > 0 ? 'pos' : (n < 0 ? 'neg' : '');
+
+/* ---------- State ---------- */
+const S = {
+  entries: [{ price:'', alloc:'' }],
+  tps: [{ price:'', close:'100' }],
+  allocMode: 'equal', side: '', marginMode: 'isolated',
+  saldoUnit: 'rp', manualUnit: 'usdt', amountMode: 'margin'
+};
+const EXAMPLE = `⚡️ #O/USDT
+SIGNAL Type: Regular (SHORT)
+Leverage: Cross (50X)
+Amount: 1%
+
+Entry Targets:
+1. 1.18
+2. 1.22
+
+Take-Profit Targets:
+1. 1.14
+2. 1.08
+3. 1.00
+
+Stop Target:
+1. 1.26
+
+Trailing Configuration:
+Stop: Breakeven
+Trigger: Target (1)`;
+
+const INSTRUMENTS = {
+  kripto: { kursLabel: 'Kurs USD → IDR', note: null },
+  forex: { kursLabel: 'Kurs mata uang kuotasi → IDR', note: 'Forex: perkiraan liquidation memakai rumus sederhana gaya kripto. Broker forex biasanya punya "stop-out level" sendiri (sering saat margin tersisa 20–50%), jadi anggap angka liquidation sebagai perkiraan kasar. Kalau pair kuotasinya bukan USD (misal USD/JPY), sesuaikan kurs manual ke IDR.' },
+  saham: { kursLabel: 'Kurs mata uang saham → IDR', note: 'Saham (margin/CFD): leverage saham biasanya jauh lebih rendah (umumnya 2x–4x). Margin call/forced-sell di broker saham diatur aturan berbeda dan bisa terjadi lebih awal dari perkiraan di sini. Kalau saham dalam Rupiah, isi kurs = 1.' }
+};
+
+function defaultCloses(n){
+  if (n <= 0) return [];
+  const preset = { 1:[100], 2:[50,50], 3:[40,30,30], 4:[30,30,20,20] }[n];
+  if (preset) return preset.slice();
+  const base = Math.floor(100 / n), arr = Array(n).fill(base);
+  arr[0] += 100 - base * n;
+  return arr;
+}
+function evenSplit(n){
+  const base = Math.floor(10000 / n) / 100, arr = Array(n).fill(base);
+  arr[0] = +(100 - base * (n - 1)).toFixed(2);
+  return arr;
 }
 
-function addPosition(){
-  positions.push({id: positionIdSeq++, symbol:'', side:'long', lev:10, entry:0, mark:0, qty:0, margin:0});
-  renderPositions();
+/* ---------- Render daftar entry & TP ---------- */
+function renderEntries(){
+  const n = S.entries.length;
+  $('entry-list').innerHTML = S.entries.map((e, i) => `
+    <div class="lrow">
+      <span class="ltag">Entry ${i + 1}</span>
+      <input type="text" inputmode="decimal" autocomplete="off" data-list="entries" data-i="${i}" data-f="price" value="${esc(e.price)}" placeholder="harga entry" aria-label="Harga entry ${i + 1}">
+      ${S.allocMode === 'manual'
+        ? `<div class="suffix"><input type="number" min="0" max="100" step="1" data-list="entries" data-i="${i}" data-f="alloc" value="${esc(e.alloc)}" placeholder="0" aria-label="Porsi entry ${i + 1}"><span>%</span></div>`
+        : `<span class="lnote">${+(100 / n).toFixed(2)}%</span>`}
+      <button type="button" class="icon-btn" data-action="del-entry" data-i="${i}" ${n < 2 ? 'disabled' : ''} title="Hapus entry" aria-label="Hapus entry ${i + 1}">×</button>
+    </div>`).join('');
 }
-function removePosition(id){
-  positions = positions.filter(p => p.id !== id);
-  renderPositions();
+function renderTps(){
+  const n = S.tps.length;
+  $('tp-list').innerHTML = S.tps.map((t, i) => `
+    <div class="lrow">
+      <span class="ltag">TP${i + 1}</span>
+      <input type="text" inputmode="decimal" autocomplete="off" data-list="tps" data-i="${i}" data-f="price" value="${esc(t.price)}" placeholder="harga target" aria-label="Harga TP ${i + 1}">
+      <div class="suffix"><input type="number" min="0" max="100" step="1" data-list="tps" data-i="${i}" data-f="close" value="${esc(t.close)}" placeholder="0" aria-label="Persen tutup TP ${i + 1}"><span>%</span></div>
+      <button type="button" class="icon-btn" data-action="del-tp" data-i="${i}" ${n < 2 ? 'disabled' : ''} title="Hapus TP" aria-label="Hapus TP ${i + 1}">×</button>
+    </div>`).join('');
+  const sel = $('f-trail-trigger'), cur = sel.value;
+  sel.innerHTML = S.tps.map((_, i) => `<option value="${i + 1}">setelah TP${i + 1}</option>`).join('');
+  if (cur && +cur <= n) sel.value = cur;
 }
-function onPositionInput(id, field, value){
-  const p = positions.find(p => p.id === id);
-  if (!p) return;
-  if (field === 'symbol' || field === 'side'){
-    p[field] = value;
-  } else {
-    p[field] = parseFloat(value);
-    if (isNaN(p[field])) p[field] = 0;
+function updateSegs(){
+  document.querySelectorAll('[data-seg]').forEach(seg => {
+    const key = seg.dataset.seg;
+    seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', S[key] === b.dataset.v));
+  });
+  document.querySelectorAll('[data-choice]').forEach(c => {
+    const on = c.dataset.choice === S.amountMode;
+    c.classList.toggle('on', on);
+    c.querySelector('input').checked = on;
+  });
+  $('wrap-amount').hidden = S.amountMode === 'manual';
+  $('wrap-manual').hidden = S.amountMode !== 'manual';
+  $('amount-label').textContent = S.amountMode === 'risk' ? 'Batas rugi saat SL (% saldo)' : 'Margin (% saldo)';
+}
+
+/* ---------- Baca input ---------- */
+function readParams(){
+  const kurs = parseNum($('f-kurs').value, { idr: true });
+  const saldoVal = S.saldoUnit === 'rp' ? parseNum($('f-saldo').value, { idr: true }) : parseNum($('f-saldo').value, { decimalComma: true });
+  const saldoUsd = (saldoVal > 0 && kurs > 0) ? (S.saldoUnit === 'rp' ? saldoVal / kurs : saldoVal) : 0;
+  const manualVal = S.manualUnit === 'rp' ? parseNum($('f-manual').value, { idr: true }) : parseNum($('f-manual').value, { decimalComma: true });
+  const manualMarginUsd = (manualVal > 0 && kurs > 0) ? (S.manualUnit === 'rp' ? manualVal / kurs : manualVal) : 0;
+  const trailType = $('f-trail-type').value;
+  return {
+    symbol: $('f-symbol').value.trim(),
+    side: S.side,
+    entries: S.entries.map(e => ({ price: parseNum(e.price, { decimalComma: true }), alloc: parseFloat(e.alloc) })),
+    allocMode: S.allocMode,
+    tps: S.tps.map(t => ({ price: parseNum(t.price, { decimalComma: true }), close: parseFloat(t.close) })),
+    sl: parseNum($('f-sl').value, { decimalComma: true }),
+    lev: parseFloat($('f-lev').value),
+    marginMode: S.marginMode,
+    saldoUsd, saldoVal, kurs,
+    amountMode: S.amountMode,
+    amountPct: parseFloat($('f-amount').value),
+    manualMarginUsd,
+    feePct: parseFloat($('f-fee').value) || 0,
+    mmrPct: parseFloat($('f-mmr').value) || 0,
+    trailing: { type: trailType, trigger: parseInt($('f-trail-trigger').value, 10) || 1 },
+    instrument: $('f-instrument').value
+  };
+}
+
+/* ---------- Langkah 1: hasil parsing ---------- */
+const FIELD_LABEL = { symbol:'Symbol', side:'Arah posisi (Long/Short)', marginMode:'Mode margin (Cross/Isolated)', leverage:'Leverage', amountPct:'Amount (%)', entries:'Harga entry', tps:'Take profit', sl:'Stop loss' };
+function trailText(t){
+  if (!t.type) return null;
+  if (t.type === 'none') return 'Tidak ada';
+  if (t.type === 'unknown') return t.raw + ' (belum didukung)';
+  return (t.type === 'breakeven' ? 'Breakeven' : 'Moving target') + (t.trigger ? ` setelah TP${t.trigger}` : ' (trigger ?)');
+}
+function renderParseReport(r){
+  const el = $('parse-report');
+  const found = 8 - r.missing.length;
+  if (found === 0) {
+    el.innerHTML = `<div class="box bad"><b class="t">Signal tidak terbaca</b>Tidak ada data yang bisa dikenali. Pastikan seluruh pesan sudah ditempel, atau isi data secara manual di langkah 2.</div>`;
+    return;
   }
-  recomputeRow(id);
+  const v = (ok, txt, key) => `<div class="${ok ? '' : 'miss'}"><span>${FIELD_LABEL[key] || key}</span><span>${ok ? txt : 'belum terbaca'}</span></div>`;
+  const rows = [
+    v(r.symbol, esc(r.symbol), 'symbol'),
+    v(r.side, r.side.toUpperCase(), 'side'),
+    v(r.marginMode, r.marginMode === 'cross' ? 'Cross' : 'Isolated', 'marginMode'),
+    v(r.leverage !== null, r.leverage + 'x', 'leverage'),
+    v(r.amountPct !== null, r.amountPct + '%', 'amountPct'),
+    v(r.entries.length, r.entries.map(e => e.price).join(' · '), 'entries'),
+    v(r.tps.length, r.tps.map(e => e.price).join(' · '), 'tps'),
+    v(r.sl !== null, r.sl, 'sl'),
+    `<div><span>Trailing stop</span><span>${esc(trailText(r.trailing) || 'tidak disebut')}</span></div>`
+  ].join('');
+  let html = r.missing.length
+    ? `<div class="box warn"><b class="t">Sebagian data terbaca (${found} dari 8)</b>Yang belum terbaca tidak ditebak — lengkapi manual: <b>${r.missing.map(k => FIELD_LABEL[k]).join(', ')}</b>. Kolomnya ditandai kuning.</div>`
+    : `<div class="box ok"><b class="t">Signal berhasil dibaca</b>Cek ringkasan di bawah, lalu periksa angkanya di langkah 2.</div>`;
+  html += `<div class="ptable">${rows}</div>`;
+  if (r.sideHint) html += `<div class="box info"><b class="t">Petunjuk arah</b>Arah posisi tidak tertulis. Dari letak TP terhadap entry, signal ini kemungkinan <b>${r.sideHint.toUpperCase()}</b> — tapi tetap pilih sendiri di langkah 2.</div>`;
+  if (r.warnings.length) html += `<div class="box warn"><b class="t">Perlu dicek</b><ul>${r.warnings.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>`;
+  if (r.amountPct !== null) html += `<div class="box info"><b class="t">Arti "${esc(r.amountLabel)} ${r.amountPct}%"</b>Bisa berarti ${r.amountPct}% saldo dipakai sebagai <b>margin</b>, atau ${r.amountPct}% saldo sebagai <b>batas rugi</b> saat SL. Hasilnya sangat berbeda. Pilih cara bacanya di <a href="#step3" class="linkbtn">langkah 3</a> — sekarang: <b>${{ margin:'% saldo sebagai margin', risk:'% saldo sebagai batas rugi', manual:'margin manual' }[S.amountMode]}</b>.</div>`;
+  el.innerHTML = html;
+}
+function applyParsed(r){
+  document.querySelectorAll('.need').forEach(n => n.classList.remove('need'));
+  $('f-symbol').value = r.symbol || '';
+  S.side = r.side || '';
+  if (r.marginMode) S.marginMode = r.marginMode;
+  if (r.leverage !== null) $('f-lev').value = r.leverage;
+  if (r.amountPct !== null) $('f-amount').value = r.amountPct;
+
+  const ePct = r.entries.map(e => e.pct);
+  const eManual = r.entries.length > 1 && ePct.every(x => x > 0) && Math.abs(ePct.reduce((s, x) => s + x, 0) - 100) < 0.01;
+  S.allocMode = eManual ? 'manual' : 'equal';
+  const eDef = evenSplit(Math.max(1, r.entries.length));
+  S.entries = r.entries.length ? r.entries.map((e, i) => ({ price: String(e.price), alloc: String(eManual ? e.pct : eDef[i]) })) : [{ price:'', alloc:'100' }];
+
+  const tPct = r.tps.map(t => t.pct);
+  const tOk = tPct.length && tPct.every(x => x > 0) && Math.abs(tPct.reduce((s, x) => s + x, 0) - 100) < 0.01;
+  const tDef = defaultCloses(r.tps.length);
+  S.tps = r.tps.length ? r.tps.map((t, i) => ({ price: String(t.price), close: String(tOk ? t.pct : tDef[i]) })) : [{ price:'', close:'100' }];
+
+  $('f-sl').value = r.sl !== null ? r.sl : '';
+  renderEntries(); renderTps();
+  const tt = r.trailing.type;
+  $('f-trail-type').value = (tt === 'breakeven' || tt === 'moving') ? tt : 'none';
+  if (r.trailing.trigger && r.trailing.trigger <= S.tps.length) $('f-trail-trigger').value = String(r.trailing.trigger);
+
+  const mark = { symbol:'f-symbol', side:'seg-side', leverage:'f-lev', sl:'f-sl' };
+  r.missing.forEach(k => {
+    if (mark[k]) $(mark[k]).classList.add('need');
+    if (k === 'entries') $('entry-list').querySelectorAll('input').forEach(i => i.classList.add('need'));
+    if (k === 'tps') $('tp-list').querySelectorAll('input[data-f="price"]').forEach(i => i.classList.add('need'));
+    if (k === 'marginMode') document.querySelector('[data-seg="marginMode"]').classList.add('need');
+  });
+  if ((tt === 'breakeven' || tt === 'moving') && !r.trailing.trigger) $('f-trail-trigger').classList.add('need');
+  updateSegs();
+  renderParseReport(r);
+  render();
+}
+
+/* ---------- Langkah 2 & 3: teks bantuan ---------- */
+function renderHelpers(P, sim){
+  const k = P.kurs > 0 ? P.kurs : 0;
+  // Entry
+  const valid = P.entries.filter(e => e.price > 0);
+  let em = '';
+  if (S.allocMode === 'manual') {
+    const sum = S.entries.reduce((s, e) => s + (parseFloat(e.alloc) > 0 && parseNum(e.price, { decimalComma: true }) > 0 ? parseFloat(e.alloc) : 0), 0);
+    em = Math.abs(sum - 100) < 0.01 ? `<span class="pos">Total porsi 100% ✓</span>` : `<span class="neg">Total porsi ${+sum.toFixed(2)}% — harus 100%.</span>`;
+  } else em = valid.length > 1 ? `Modal dibagi rata ke ${valid.length} entry.` : '';
+  if (sim.ok && valid.length > 1) em += ` Harga entry rata-rata: <b class="mono">${fmtPrice(sim.avg)}</b> (anggapan semua entry terisi).`;
+  $('entry-msg').innerHTML = em || 'Bisa lebih dari satu entry — harga rata-rata dihitung otomatis.';
+
+  // TP
+  const sum = P.tps.filter(t => t.price > 0).reduce((s, t) => s + (t.close > 0 ? t.close : 0), 0);
+  $('tp-msg').innerHTML = Math.abs(sum - 100) < 0.01
+    ? `<span class="pos">Total penutupan 100% ✓</span> — kolom "Tutup posisi" = berapa persen posisi ditutup di tiap TP.`
+    : `<span class="neg">Total penutupan ${+sum.toFixed(2)}% — harus tepat 100%.</span> Ubah kolom "Tutup posisi" atau klik "Bagi rata penutupan".`;
+
+  // Trailing
+  const tt = P.trailing.type, tg = P.trailing.trigger;
+  $('f-trail-trigger').disabled = tt === 'none';
+  $('trail-help').innerHTML = tt === 'breakeven'
+    ? `Jika harga mencapai TP${tg}, stop loss dipindah ke harga entry.`
+    : tt === 'moving' ? `Mulai TP${tg}: setiap TP tercapai, stop loss naik ke target sebelumnya (TP1 → entry, TP2 → TP1, dst).`
+    : 'Stop loss tetap di harga awal sampai posisi ditutup.';
+
+  // Saldo
+  const sh = $('saldo-help');
+  if (P.saldoVal > 0 && k > 0) sh.innerHTML = S.saldoUnit === 'rp'
+    ? `Terbaca: <b class="mono">${fmtIDR(P.saldoVal)}</b> ≈ <b class="mono">${fmtUSD(P.saldoUsd)}</b>`
+    : `Terbaca: <b class="mono">${fmtUSD(P.saldoVal)}</b> ≈ <b class="mono">${fmtIDR(P.saldoUsd * k)}</b>`;
+  else sh.innerHTML = '<span class="warn-t">Isi saldo akun kamu.</span>';
+
+  // Amount
+  let ah = '';
+  if (sim.ok) {
+    if (S.amountMode === 'margin') ah = `${P.amountPct}% × saldo = <b class="mono">${fmtIDR(sim.margin * k)}</b> dipakai sebagai margin. Dengan ${P.lev}x, nilai posisi jadi <b class="mono">${fmtIDR(sim.notional * k)}</b>.`;
+    else if (S.amountMode === 'risk') ah = `Posisi diatur supaya rugi saat SL ≈ <b class="mono">${fmtIDR(P.saldoUsd * P.amountPct / 100 * k)}</b> (${P.amountPct}% saldo). Margin yang dibutuhkan: <b class="mono">${fmtIDR(sim.margin * k)}</b> (${fmtUSD(sim.margin)}).`;
+    else ah = `Margin <b class="mono">${fmtUSD(sim.margin)}</b> ≈ <b class="mono">${fmtIDR(sim.margin * k)}</b>${sim.marginPctSaldo !== null ? `, atau ${fmtP(sim.marginPctSaldo, 3)} dari saldo` : ''}.`;
+  }
+  $('amount-help').innerHTML = ah;
+
+  // Mode margin
+  $('margin-mode-help').innerHTML = S.marginMode === 'cross'
+    ? `<b>Cross:</b> seluruh saldo (${P.saldoUsd > 0 ? fmtIDR(P.saldoUsd * k) : 'saldo akun'}) ikut jadi jaminan. Posisi lebih sulit ke-liquidate, tapi kalau harga terus melawan, saldo bisa tergerus jauh lebih banyak dari margin.`
+    : `<b>Isolated:</b> rugi maksimal dibatasi margin posisi ini${sim.ok ? ` (${fmtIDR(sim.margin * k)})` : ''}. Sisa saldo tidak tersentuh, tapi posisi lebih cepat ke-liquidate.`;
+
+  // Badges: pisahkan % margin dan % risiko
+  const b = $('alloc-badges');
+  if (sim.ok && sim.saldoUsd > 0) {
+    const rp = sim.riskPctSaldo;
+    const lv = rp === null ? '' : rp <= 2 ? 'ok' : rp <= 5 ? 'warn' : 'bad';
+    b.innerHTML = `<span class="badge">Margin terpakai <b>${fmtP(sim.marginPctSaldo)}</b> saldo</span>
+      <span class="badge ${lv}">Saldo yang berisiko jika SL <b>${rp === null ? '—' : fmtP(rp)}</b></span>
+      <span class="badge">Sisa saldo bebas <b>${fmtIDR(sim.freeSaldo * k)}</b></span>`;
+  } else b.innerHTML = '';
+
+  // Instrumen
+  const inst = INSTRUMENTS[P.instrument] || INSTRUMENTS.kripto;
+  $('kurs-label').textContent = inst.kursLabel;
+  const note = $('instrument-note');
+  note.hidden = !inst.note;
+  note.innerHTML = inst.note ? `<b class="t">Catatan</b>${inst.note}` : '';
+}
+
+/* ---------- Langkah 4: hasil ---------- */
+function renderResults(P, sim){
+  if (!sim.ok) {
+    $('res-body').hidden = true;
+    $('res-errors').innerHTML = `<div class="box warn" style="margin-top:0"><b class="t">Lengkapi data dulu</b><ul>${sim.errors.map(e => `<li>${esc(e)}</li>`).join('')}</ul></div>`;
+    return;
+  }
+  $('res-body').hidden = false;
+  const k = sim.kurs;
+  const warnHtml = sim.warnings.length ? `<div class="box bad" style="margin:0 0 14px"><b class="t">Ada yang janggal</b><ul>${sim.warnings.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>` : '';
+  $('res-errors').innerHTML = warnHtml;
+
+  const base = (P.symbol.split('/')[0] || 'koin').toUpperCase();
+  const ocRow = (t) => {
+    const lossy = t.pnl < 0;
+    const tag = t.kind === 'sl' ? '<span class="tag sl">SL</span>' : `<span class="tag tp">${t.label}</span>`;
+    const extra = t.kind === 'sl'
+      ? (t.liquidated ? `liquidated sebelum SL · ` : '') + (t.saldoPct !== null ? `${fmtP(Math.abs(t.saldoPct))} saldo hilang · ` : '')
+      : '';
+    return `<div class="oc">
+      <div class="oc-l">${tag}<span>${fmtPrice(t.price)}</span><span class="muted">${fmtPct(t.movePct)}</span></div>
+      <div class="oc-r"><b class="${cls(t.pnl)}">${sIDR(t.pnl * k)}</b><small>${sUSD(t.pnl)} · ${extra}saldo ${lossy ? 'sisa' : 'jadi'} ${t.saldoAfter !== null ? fmtIDR(t.saldoAfter * k) : '-'}</small></div>
+    </div>`;
+  };
+  const rr1 = sim.rr && sim.rr.list.length ? sim.rr.list[0].ratio : null;
+  $('res-summary').innerHTML = `${''}
+    <div class="hero">
+      <div class="hero-head">
+        <div><div class="lbl-s">SIMULASI TRADING</div><div class="sym">${esc(P.symbol || 'Tanpa nama')}</div></div>
+        <div class="pills"><span class="pill ${P.side}">${P.side === 'short' ? 'SHORT' : 'LONG'}</span><span class="pill">${P.lev}x</span><span class="pill">${P.marginMode === 'cross' ? 'Cross' : 'Isolated'}</span></div>
+      </div>
+      <div class="kv">
+        <div><div class="k">Entry rata-rata</div><div class="v">${fmtPrice(sim.avg)}</div><div class="s">${sim.entries.length} entry</div></div>
+        <div><div class="k">Margin digunakan</div><div class="v">${fmtIDR(sim.margin * k)}</div><div class="s">${fmtUSD(sim.margin)}${sim.marginPctSaldo !== null ? ' · ' + fmtP(sim.marginPctSaldo) + ' saldo' : ''}</div></div>
+        <div><div class="k">Nilai posisi</div><div class="v">${fmtIDR(sim.notional * k)}</div><div class="s">${fmtUSD(sim.notional)} · margin × ${sim.lev}</div></div>
+        <div><div class="k">Jumlah koin</div><div class="v">${fmtQty(sim.qty)}</div><div class="s">${esc(base)}</div></div>
+      </div>
+      <div class="oc-wrap">
+        <div class="oc-title">HASIL — jika seluruh posisi ditutup di target</div>
+        ${sim.tps.map(ocRow).join('')}
+        ${sim.sl ? ocRow(sim.sl) : '<div class="oc"><div class="oc-l"><span class="tag sl">SL</span><span class="warn-t">Stop loss belum diisi</span></div></div>'}
+      </div>
+      <div class="kv three">
+        <div><div class="k">Perkiraan liquidation*</div><div class="v ${sim.liq.slBeyond ? 'neg' : ''}">${sim.liq.price !== null ? fmtPrice(sim.liq.price) : 'tidak tercapai'}</div><div class="s">${sim.liq.price !== null ? fmtPct(sim.liq.distPct) + ' dari entry' : 'harga harus jatuh ke 0'}</div></div>
+        <div><div class="k">Risk/Reward (TP1)</div><div class="v ${rr1 === null ? '' : rr1 >= 2 ? 'pos' : rr1 >= 1 ? 'warn-t' : 'neg'}">${rr1 === null ? '-' : '1 : ' + rr1.toFixed(2).replace('.', ',')}</div><div class="s">${rr1 === null ? 'butuh SL & TP' : 'risiko : potensi untung'}</div></div>
+        <div><div class="k">Saldo akun</div><div class="v">${sim.saldoUsd > 0 ? fmtIDR(sim.saldoUsd * k) : '-'}</div><div class="s">${sim.freeSaldo !== null ? 'bebas setelah buka: ' + fmtIDR(sim.freeSaldo * k) : ''}</div></div>
+      </div>
+    </div>
+    <p class="hint">* Perkiraan, bukan harga liquidation resmi Binance. Detail di langkah 5.</p>`;
+
+  // Tabel lengkap
+  const rows = [...sim.tps, ...(sim.sl ? [sim.sl] : [])];
+  $('res-table').innerHTML = `<thead><tr><th>Target</th><th>Harga</th><th>Gerak harga</th><th>Hasil (USDT)</th><th>Hasil (Rp)</th><th>ROI margin</th><th>Saldo setelah</th></tr></thead>
+    <tbody>${rows.map(t => `<tr>
+      <td><span class="tag ${t.kind}">${t.label}</span>${t.liquidated ? ' <small class="neg">liquidated</small>' : ''}</td>
+      <td data-label="Harga">${fmtPrice(t.price)}</td>
+      <td data-label="Gerak harga">${fmtPct(t.movePct)}</td>
+      <td data-label="Hasil (USDT)" class="${cls(t.pnl)}">${sUSD(t.pnl)}${sim.fee > 0 ? `<small>fee ${fmtUSD(t.fees)}</small>` : ''}</td>
+      <td data-label="Hasil (Rp)" class="${cls(t.pnl)}"><b>${sIDR(t.pnl * k)}</b>${t.kind === 'sl' && t.saldoPct !== null ? `<small>${fmtP(Math.abs(t.saldoPct))} saldo</small>` : ''}</td>
+      <td data-label="ROI margin">${fmtPct(t.roi)}</td>
+      <td data-label="Saldo setelah">${t.saldoAfter !== null ? fmtIDR(t.saldoAfter * k) : '-'}</td>
+    </tr>`).join('')}</tbody>`;
+
+  // Partial TP
+  const pp = $('res-partial');
+  if (!sim.tps.length) pp.innerHTML = `<div class="box warn" style="margin-top:0">Isi minimal satu harga take profit.</div>`;
+  else if (!sim.partialOk) pp.innerHTML = `<div class="box bad" style="margin-top:0"><b class="t">Total penutupan ${+sim.closeSum.toFixed(2)}%, harus 100%</b>Atur kolom "Tutup posisi" di <a href="#step2" class="linkbtn">langkah 2</a> atau <button type="button" class="linkbtn" data-action="tp-even">bagi rata sekarang</button>.</div>`;
+  else {
+    const plan = sim.tps.map((t, i) => `${t.label} tutup ${+sim.closes[i].toFixed(2)}%`).join(' · ');
+    const card = (title, cl, rowsHtml, total, saldoAfter) => `<div class="sc ${cl}"><h4>${title}</h4>${rowsHtml}
+      <div class="row tot"><span>Total</span><span class="${cls(total)}">${sIDR(total * k)} <small class="muted">(${sUSD(total)})</small></span></div>
+      <div class="row"><span>Saldo setelah</span><span>${sim.saldoUsd > 0 ? fmtIDR(saldoAfter * k) : '-'}</span></div></div>`;
+    let html = `<p class="hint" style="margin:0 0 10px">Rencana: <b>${plan}</b> · <a href="#step2" class="linkbtn">ubah</a></p><div class="scen">`;
+    if (sim.sl) html += card('Harga langsung menyentuh SL', 'bad',
+      `<div class="row"><span>Posisi ditutup</span><span>100% di ${fmtPrice(sim.sl.price)}</span></div>
+       <div class="row"><span>Saldo hilang</span><span>${sim.sl.saldoPct !== null ? fmtP(Math.abs(sim.sl.saldoPct)) : '-'}</span></div>`,
+      sim.sl.pnl, sim.saldoUsd + sim.sl.pnl);
+    sim.scen.forEach((s, i) => {
+      const last = i === sim.scen.length - 1 || s.remainingPct < 1e-7;
+      const name = last && s.remainingPct < 1e-7 ? (s.k === 1 ? 'TP1 tercapai (posisi selesai)' : `Semua TP tercapai (TP1–TP${s.k})`) : (s.k === 1 ? 'Hanya TP1 tercapai, lalu harga berbalik' : `TP1–TP${s.k} tercapai, lalu harga berbalik`);
+      let rowsHtml = `<div class="row"><span>Untung terkunci (${+s.closedPct.toFixed(2)}% posisi)</span><span class="${cls(s.realized)}">${sIDR(s.realized * k)}</span></div>`;
+      let total = s.realized;
+      if (s.reversal) {
+        rowsHtml += `<div class="row"><span>Sisa posisi ${+s.remainingPct.toFixed(2)}% ditutup di ${esc(s.reversal.stop.label)} (${fmtPrice(s.reversal.stop.price)})</span><span class="${cls(s.reversal.pnl)}">${sIDR(s.reversal.pnl * k)}</span></div>`;
+        total = s.reversal.total;
+      } else if (s.remainingPct > 1e-7) {
+        rowsHtml += `<div class="row"><span>Sisa posisi ${+s.remainingPct.toFixed(2)}%</span><span class="muted">masih terbuka (tanpa SL)</span></div>`;
+      }
+      html += card(name, total >= 0 ? 'good' : 'bad', rowsHtml, total, sim.saldoUsd + total);
+    });
+    html += '</div>';
+    pp.innerHTML = html;
+  }
+
+  // Trailing
+  const ts = $('trail-section'), tr = sim.trailing;
+  if (tr.type === 'none') { ts.hidden = true; }
+  else {
+    ts.hidden = false;
+    const out = $('res-trailing');
+    if (!sim.partialOk) { out.innerHTML = `<div class="box warn" style="margin-top:0">Atur dulu total penutupan TP jadi 100% supaya simulasi trailing bisa dihitung.</div>`; }
+    else if (tr.trigger > sim.tps.length) { out.innerHTML = `<div class="box warn" style="margin-top:0">Trailing dipicu TP${tr.trigger}, tapi hanya ada ${sim.tps.length} TP.</div>`; }
+    else {
+      const t = tr.trigger, s = sim.scen[t - 1], s0 = sim.scenNoTrail[t - 1];
+      const stopNew = tr.stopAfter(t);
+      const explain = tr.type === 'breakeven'
+        ? `Jika harga mencapai TP${t}, Stop Loss akan dipindahkan ke harga entry agar posisi berikutnya berpotensi tidak mengalami kerugian dari pergerakan harga, sebelum memperhitungkan fee dan funding.`
+        : `Mulai TP${t}, setiap kali sebuah TP tercapai, Stop Loss dipindah ke target sebelumnya (setelah TP1 → entry, setelah TP2 → TP1, dst). Keuntungan yang sudah berjalan jadi lebih terlindungi.`;
+      let html = `<p class="hint" style="margin:0 0 10px">${explain}</p>
+        <div class="rgrid">
+          <div class="rc"><div class="k">SL awal</div><div class="big">${sim.sl ? fmtPrice(sim.sl.price) : '-'}</div><p>Berlaku sebelum TP${t} tercapai.</p></div>
+          <div class="rc ok"><div class="k">SL setelah TP${t}</div><div class="big">${stopNew ? fmtPrice(stopNew.price) : '-'}</div><p>${stopNew ? esc(stopNew.label) : ''}${tr.type === 'moving' ? ' — lalu terus naik di TP berikutnya.' : ''}</p></div>
+        </div>`;
+      if (!s) html += '';
+      else if (s.remainingPct < 1e-7) html += `<div class="box info">Seluruh posisi sudah ditutup di TP${t}, jadi trailing tidak berpengaruh. Kurangi "Tutup posisi" di TP${t} kalau ingin menyisakan posisi.</div>`;
+      else {
+        html += `<div class="scen" style="margin-top:10px">`;
+        html += `<div class="sc ${s.reversal && s.reversal.total >= 0 ? 'good' : 'bad'}"><h4>TP${t} tercapai, lalu harga kembali ke ${tr.type === 'breakeven' ? 'entry' : esc(stopNew.label)}</h4>
+          <div class="row"><span>Dengan trailing</span><span class="${cls(s.reversal ? s.reversal.total : 0)}">${s.reversal ? sIDR(s.reversal.total * k) : '-'}</span></div>
+          <div class="row"><span>Tanpa trailing (sisa kena SL awal)</span><span class="${cls(s0 && s0.reversal ? s0.reversal.total : 0)}">${s0 && s0.reversal ? sIDR(s0.reversal.total * k) : '-'}</span></div></div>`;
+        sim.scen.slice(t).forEach(x => {
+          const full = x.remainingPct < 1e-7;
+          const val = full ? x.realized : (x.reversal ? x.reversal.total : x.realized);
+          html += `<div class="sc good"><h4>Harga lanjut ke TP${x.k}${full ? ' (posisi selesai)' : ', lalu berbalik'}</h4>
+            <div class="row"><span>Hasil total</span><span class="${cls(val)}">${sIDR(val * k)}</span></div>
+            <div class="row"><span>Saldo setelah</span><span>${sim.saldoUsd > 0 ? fmtIDR((sim.saldoUsd + val) * k) : '-'}</span></div></div>`;
+        });
+        html += '</div>';
+      }
+      html += `<div class="box warn"><b class="t">Ini simulasi</b>Trailing stop tidak otomatis aktif di Binance hanya karena tertulis di signal. Kamu perlu menggeser SL sendiri atau memakai bot. Fee &amp; funding membuat hasil di "entry" bisa sedikit minus.</div>`;
+      out.innerHTML = html;
+    }
+  }
+
+  // Rincian entry
+  $('res-entries').innerHTML = `<thead><tr><th>Entry</th><th>Harga</th><th>Porsi</th><th>Margin</th><th>Nilai posisi</th><th>Jumlah koin</th></tr></thead>
+    <tbody>${sim.entries.map((e, i) => `<tr><td>Entry ${i + 1}</td><td data-label="Harga">${fmtPrice(e.price)}</td><td data-label="Porsi">${fmtP(e.weight * 100)}</td><td data-label="Margin">${fmtUSD(e.margin)}<small>${fmtIDR(e.margin * k)}</small></td><td data-label="Nilai posisi">${fmtUSD(e.notional)}<small>${fmtIDR(e.notional * k)}</small></td><td data-label="Jumlah koin">${fmtQty(e.qty)}</td></tr>`).join('')}
+    <tr><td><b>Total / rata-rata</b></td><td data-label="Harga rata-rata"><b>${fmtPrice(sim.avg)}</b></td><td data-label="Porsi">100%</td><td data-label="Margin"><b>${fmtUSD(sim.margin)}</b><small>${fmtIDR(sim.margin * k)}</small></td><td data-label="Nilai posisi"><b>${fmtUSD(sim.notional)}</b><small>${fmtIDR(sim.notional * k)}</small></td><td data-label="Jumlah koin"><b>${fmtQty(sim.qty)}</b></td></tr></tbody>`;
+}
+
+/* ---------- Langkah 5: risiko ---------- */
+function renderRisk(P, sim){
+  const el = $('risk-out');
+  if (!sim.ok) { el.innerHTML = `<div class="box warn" style="margin-top:0">Evaluasi risiko muncul setelah data di langkah 2 &amp; 3 lengkap.</div>`; return; }
+  const k = sim.kurs;
+  const checks = [];
+  const add = (lv, txt) => checks.push(`<li><span class="ic ${lv}">${lv === 'ok' ? '✓' : '!'}</span><span>${txt}</span></li>`);
+
+  // Risiko SL
+  let riskCard;
+  if (!sim.sl) {
+    add('bad', '<b>Tidak ada stop loss.</b> Tanpa SL, rugi hanya dibatasi oleh liquidation.');
+    riskCard = `<div class="rc bad"><div class="k">Kalau kena stop loss</div><div class="big neg">SL kosong</div><p>Isi stop loss supaya risiko bisa dihitung.</p></div>`;
+  } else {
+    const rp = sim.riskPctSaldo;
+    const lv = rp === null ? ['warn', '?'] : rp <= 1 ? ['ok', 'Rendah'] : rp <= 2 ? ['ok', 'Wajar'] : rp <= 5 ? ['warn', 'Tinggi'] : ['bad', 'Sangat tinggi'];
+    if (sim.sl.pnl >= 0) add('warn', 'Stop loss ada di sisi untung — cek arah posisi dan harga SL.');
+    else add(lv[0], `Rugi kalau SL kena: <b>${fmtIDR(sim.sl.pnl * k)}</b> = <b>${rp !== null ? fmtP(-sim.sl.saldoPct) : '-'}</b> dari saldo. ${lv[0] === 'ok' ? 'Masih dalam batas umum 1–2% per posisi.' : 'Di atas batas umum 1–2% saldo per posisi.'}`);
+    riskCard = `<div class="rc ${lv[0]}"><div class="k">Risiko maksimal (kalau kena SL)<span class="lvl ${lv[0]}">${lv[1]}</span></div>
+      <div class="big neg">${fmtIDR(Math.min(0, sim.sl.pnl) * k)}</div>
+      <p>${fmtUSD(sim.sl.pnl)} · ${rp !== null ? fmtP(Math.abs(sim.sl.saldoPct)) + ' saldo hilang' : ''} · sisa saldo <b>${sim.sl.saldoAfter !== null ? fmtIDR(sim.sl.saldoAfter * k) : '-'}</b>.
+      ${sim.sl.liquidated ? '<br><b class="neg">Posisi ke-liquidate sebelum harga sampai SL.</b>' : ''}
+      Banyak trader membatasi rugi per posisi di 1–2% saldo.</p></div>`;
+  }
+
+  // Liquidation
+  const L = sim.liq;
+  if (sim.sl && L.slBeyond) add('bad', `<b>SL tidak akan sempat bekerja.</b> Perkiraan liquidation (${fmtPrice(L.price)}) lebih dekat ke entry daripada SL (${fmtPrice(sim.sl.price)}). ${P.marginMode === 'isolated' ? `Margin posisi ini (${fmtIDR(sim.margin * k)}) habis duluan.` : 'Saldo bisa habis duluan.'} Turunkan leverage atau pakai Cross.`);
+  else if (sim.sl && L.price !== null) {
+    const gapSl = Math.abs(sim.sl.price - sim.avg), gapLiq = Math.abs(L.price - sim.avg);
+    if (gapLiq < gapSl * 1.3) add('warn', `Perkiraan liquidation (${fmtPrice(L.price)}) cukup dekat dengan SL. Selisih kecil saja (slippage, fee, maintenance margin berbeda) bisa membuat posisi ke-liquidate duluan.`);
+    else add('ok', 'Stop loss tersentuh lebih dulu sebelum perkiraan harga liquidation.');
+  }
+  const liqCard = `<div class="rc ${L.slBeyond ? 'bad' : ''}"><div class="k">Perkiraan harga liquidation — <b>bukan angka resmi Binance</b></div>
+    <div class="big">${L.price !== null ? fmtPrice(L.price) : 'tidak tercapai'}</div>
+    <p>${L.price !== null ? `Kira-kira kalau harga ${sim.dir === 1 ? 'turun' : 'naik'} <b>${fmtP(Math.abs(L.distPct))}</b> dari entry rata-rata.` : 'Dengan jaminan sebesar ini, harga harus jatuh hampir ke 0.'}
+    ${P.marginMode === 'cross'
+      ? `<br><b>Cross:</b> harga liquidation tidak bisa dihitung akurat hanya dari satu posisi, karena bergantung pada saldo margin, posisi lain yang terbuka, maintenance margin, dan aturan exchange. Di sini diasumsikan seluruh saldo (${fmtIDR(L.collateral * k)}) hanya menjamin posisi ini.`
+      : `<br><b>Isolated:</b> dihitung dari margin posisi (${fmtIDR(L.collateral * k)}), leverage, dan maintenance margin ${fmtP(sim.mmr * 100, 1)}.`}
+    Cek angka resmi di halaman posisi Binance setelah posisi dibuka.</p></div>`;
+
+  // Risk/Reward
+  let rrCard;
+  if (!sim.rr) rrCard = `<div class="rc"><div class="k">Risk / Reward</div><div class="big">-</div><p>Butuh stop loss (di sisi rugi) dan take profit untuk menghitung.</p></div>`;
+  else {
+    const r1 = sim.rr.list[0];
+    const lv = r1.ratio >= 2 ? 'ok' : r1.ratio >= 1 ? 'warn' : 'bad';
+    const winNeed = r1.ratio > 0 ? 1 / (1 + r1.ratio) * 100 : 100;
+    add(lv, `Risk/Reward TP1 <b>1 : ${r1.ratio.toFixed(2).replace('.', ',')}</b> — ${lv === 'ok' ? 'potensi untung minimal 2× risiko. Sebanding.' : lv === 'warn' ? 'potensi untung kira-kira setara risikonya.' : 'potensi untung lebih kecil dari risikonya.'}`);
+    rrCard = `<div class="rc ${lv}"><div class="k">Risk / Reward</div>
+      ${sim.rr.list.map(x => `<div class="rr-row"><span>${x.label}: risiko ${fmtIDR(sim.rr.risk * k)} → untung ${sIDR(x.reward * k)}</span><span class="${x.ratio >= 2 ? 'pos' : x.ratio >= 1 ? 'warn-t' : 'neg'}">1 : ${x.ratio.toFixed(2).replace('.', ',')}</span></div>`).join('')}
+      ${sim.rr.plan ? `<div class="rr-row"><span>Rencana TP bertahap (semua TP)</span><span class="${sim.rr.plan.ratio >= 2 ? 'pos' : sim.rr.plan.ratio >= 1 ? 'warn-t' : 'neg'}">1 : ${sim.rr.plan.ratio.toFixed(2).replace('.', ',')}</span></div>` : ''}
+      <p>Artinya: untuk setiap <b>Rp1</b> yang dipertaruhkan, potensi untung di TP1 sekitar <b>Rp${r1.ratio.toFixed(2).replace('.', ',')}</b>. Dengan rasio ini, kamu perlu menang di sekitar <b>${Math.round(winNeed)}%</b> trade sejenis supaya tidak rugi dalam jangka panjang.</p></div>`;
+  }
+
+  // Leverage & margin
+  const lev = sim.lev;
+  const lvLev = lev >= 40 ? ['bad', 'Sangat tinggi'] : lev >= 15 ? ['warn', 'Tinggi'] : lev > 5 ? ['warn', 'Sedang'] : ['ok', 'Rendah'];
+  if (lvLev[0] !== 'ok') add(lvLev[0], `Leverage ${lev}x (${lvLev[1].toLowerCase()}): gerakan harga ${fmtP(100 / lev, 1)} saja sudah setara 100% margin.`);
+  if (sim.saldoUsd > 0 && sim.margin > sim.saldoUsd) add('bad', 'Margin yang dibutuhkan melebihi saldo akun.');
+  const feeTxt = sim.fee > 0 ? `Fee ${fmtP(sim.fee * 100, 3)} per transaksi sudah dihitung.` : 'Fee trading belum dihitung (atur di pengaturan lanjutan).';
+  add('warn', `${feeTxt} Funding rate belum dihitung — hasil aktual bisa sedikit berbeda.`);
+
+  const bad = checks.filter(c => c.includes('ic bad')).length, warn = checks.filter(c => c.includes('ic warn')).length;
+  const head = bad ? ['bad', 'Risiko tinggi — pertimbangkan ulang sebelum membuka posisi'] : warn > 1 ? ['warn', 'Bisa dijalankan, tapi perhatikan catatan di bawah'] : ['ok', 'Risiko terkendali'];
+  el.innerHTML = `<div class="box ${head[0]}" style="margin:0 0 12px"><b class="t">${head[1]}</b></div>
+    <ul class="checks">${checks.join('')}</ul>
+    <div class="rgrid">${riskCard}${rrCard}${liqCard}
+      <div class="rc ${lvLev[0]}"><div class="k">Leverage<span class="lvl ${lvLev[0]}">${lvLev[1]}</span></div><div class="big">${lev}x</div>
+      <p>Untung dan rugi dikali ${lev}. Gerakan harga 1% = ${fmtP(lev, 0)} dari margin. Saat leverage tinggi, posisi kecil pun bisa cepat habis.</p></div>
+    </div>`;
+}
+
+/* ---------- Perbandingan alokasi ---------- */
+function renderCompare(P, sim){
+  const el = $('compare-table');
+  if (!sim.ok || !(sim.saldoUsd > 0)) { el.innerHTML = '<tbody><tr><td class="muted">Isi data posisi dan saldo dulu.</td></tr></tbody>'; return; }
+  const k = sim.kurs;
+  const list = [1, 5, 10, 25, 50, 100];
+  const cur = S.amountMode === 'margin' ? P.amountPct : sim.marginPctSaldo;
+  if (!list.some(x => Math.abs(x - cur) < 1e-6)) list.push(cur);
+  list.sort((a, b) => a - b);
+  el.innerHTML = `<thead><tr><th>Margin</th><th>Margin (Rp)</th><th>Nilai posisi</th><th>Kalau TP1</th><th>Kalau SL</th></tr></thead><tbody>${list.map(pct => {
+    const s = simulate(Object.assign({}, P, { amountMode: 'margin', amountPct: pct }));
+    if (!s.ok) return '';
+    const tp1 = s.tps[0], sl = s.sl;
+    const isCur = Math.abs(pct - cur) < 1e-6;
+    return `<tr class="${isCur ? 'active' : ''} ${pct === 100 ? 'danger' : ''}">
+      <td>${+pct.toFixed(3)}% saldo${isCur ? ' <small class="pos">pilihan kamu</small>' : ''}</td>
+      <td data-label="Margin (Rp)">${fmtIDR(s.margin * k)}</td>
+      <td data-label="Nilai posisi">${fmtIDR(s.notional * k)}</td>
+      <td data-label="Kalau TP1">${tp1 ? `<span class="${cls(tp1.pnl)}">${sIDR(tp1.pnl * k)}</span>` : '-'}</td>
+      <td data-label="Kalau SL">${sl ? `<span class="${cls(sl.pnl)}">${sIDR(sl.pnl * k)}</span>${sl.liquidated ? '<small>liquidasi</small>' : ''}<small>sisa ${fmtIDR(sl.saldoAfter * k)}</small>` : '-'}</td>
+    </tr>`;
+  }).join('')}</tbody>`;
+}
+
+/* ---------- Stepper ---------- */
+function updateStepper(P, sim){
+  $('nav1').classList.toggle('done', !!$('signal-text').value.trim());
+  $('nav2').classList.toggle('done', !!P.side && P.entries.some(e => e.price > 0) && P.tps.some(t => t.price > 0) && P.sl > 0);
+  $('nav3').classList.toggle('done', P.saldoUsd > 0 && P.kurs > 0 && P.lev > 0);
+  $('nav4').classList.toggle('done', !!sim.ok);
+  $('nav5').classList.toggle('done', !!sim.ok && !!sim.sl);
+}
+
+/* ---------- Render utama ---------- */
+let lastP = null, lastSim = null;
+function render(){
+  const P = readParams();
+  const sim = simulate(P);
+  lastP = P; lastSim = sim;
+  renderHelpers(P, sim);
+  renderResults(P, sim);
+  renderRisk(P, sim);
+  renderCompare(P, sim);
+  updateStepper(P, sim);
+  positions.forEach(p => recomputeRow(p.id));
   updatePositionsSummary();
+  updateHistorySummary();
+  saveSoon();
 }
 
-function recomputeRow(id){
-  const p = positions.find(p => p.id === id);
-  if (!p) return;
-  const {pnlUsd, roi} = calcPositionPNL(p);
-  const kurs = getKurs();
-  const pnlCell = document.getElementById('pos-pnl-' + id);
-  const statusCell = document.getElementById('pos-status-' + id);
-  if (!pnlCell || !statusCell) return;
-
-  const isProfit = pnlUsd > 0;
-  const isLoss = pnlUsd < 0;
-  pnlCell.innerHTML = (p.entry && p.mark && p.qty)
-    ? `<span class="${isProfit ? 'pnl-pos' : (isLoss ? 'pnl-neg' : '')}">${isProfit ? '+' : ''}${fmtUSD(pnlUsd)}</span>
-       <div class="idr-line">${isProfit ? '+' : ''}${fmtIDR(pnlUsd * kurs)} &middot; ROI ${fmtPct(roi * 100)}</div>`
-    : '<span style="color:var(--muted);">-</span>';
-
-  statusCell.innerHTML = (p.entry && p.mark && p.qty)
-    ? (isProfit
-        ? '<span class="tag tag-tp">UNTUNG</span>'
-        : (isLoss ? '<span class="tag tag-sl">RUGI</span>' : '<span class="tag" style="background:var(--panel2);color:var(--muted);">BEP</span>'))
-    : '<span style="color:var(--muted);">-</span>';
-}
+/* ================= POSISI TERBUKA ================= */
+let positions = [{ id: 1, symbol: 'BTCUSDT', side: 'long', lev: 20, entry: 79800, mark: 79900.6, qty: 0.05, margin: 200 }];
+let positionIdSeq = 2;
+let tradeHistory = [{ id: 1, date: '', symbol: 'UAIUSDT', side: 'long', lev: 50, margin: 0, pnl: -2.15, roi: '-82,78%' }];
+let historyIdSeq = 2;
+const getKurs = () => { const k = parseNum($('f-kurs').value, { idr: true }); return k > 0 ? k : 1; };
 
 function renderPositions(){
-  const tbody = document.getElementById('positions-rows');
-  tbody.innerHTML = '';
-  positions.forEach(p => {
-    const tr = document.createElement('tr');
-    tr.innerHTML = `
-      <td><input type="text" class="table-input symbol-input" value="${p.symbol}" placeholder="BTCUSDT"
-            oninput="onPositionInput(${p.id}, 'symbol', this.value)"></td>
-      <td>
-        <select class="table-select" onchange="onPositionInput(${p.id}, 'side', this.value)">
-          <option value="long" ${p.side === 'long' ? 'selected' : ''}>Long</option>
-          <option value="short" ${p.side === 'short' ? 'selected' : ''}>Short</option>
-        </select>
-      </td>
-      <td><input type="number" class="table-input" value="${p.lev}"
-            oninput="onPositionInput(${p.id}, 'lev', this.value)"></td>
-      <td><input type="number" class="table-input" value="${p.entry}" step="any"
-            oninput="onPositionInput(${p.id}, 'entry', this.value)"></td>
-      <td><input type="number" class="table-input" value="${p.mark}" step="any"
-            oninput="onPositionInput(${p.id}, 'mark', this.value)"></td>
-      <td><input type="number" class="table-input" value="${p.qty}" step="any"
-            oninput="onPositionInput(${p.id}, 'qty', this.value)"></td>
-      <td><input type="number" class="table-input" value="${p.margin}" step="any"
-            oninput="onPositionInput(${p.id}, 'margin', this.value)"></td>
-      <td class="pnl-cell" id="pos-pnl-${p.id}"></td>
-      <td class="status-tag-cell" id="pos-status-${p.id}"></td>
-      <td class="row-remove-cell"><button type="button" class="btn-remove" onclick="removePosition(${p.id})" title="Hapus posisi">&times;</button></td>
-    `;
-    tbody.appendChild(tr);
-  });
+  $('positions-rows').innerHTML = positions.map(p => `<tr>
+    <td><input class="w-sym" type="text" data-pos="${p.id}" data-f="symbol" value="${esc(p.symbol)}" placeholder="BTCUSDT"></td>
+    <td><select data-pos="${p.id}" data-f="side"><option value="long" ${p.side === 'long' ? 'selected' : ''}>Long</option><option value="short" ${p.side === 'short' ? 'selected' : ''}>Short</option></select></td>
+    <td><input class="w-s" type="number" data-pos="${p.id}" data-f="lev" value="${p.lev}"></td>
+    <td><input type="number" step="any" data-pos="${p.id}" data-f="entry" value="${p.entry}"></td>
+    <td><input type="number" step="any" data-pos="${p.id}" data-f="mark" value="${p.mark}"></td>
+    <td><input type="number" step="any" data-pos="${p.id}" data-f="qty" value="${p.qty}"></td>
+    <td><input type="number" step="any" data-pos="${p.id}" data-f="margin" value="${p.margin}"></td>
+    <td class="calc" id="pos-pnl-${p.id}"></td>
+    <td id="pos-status-${p.id}"></td>
+    <td><button type="button" class="icon-btn" data-action="del-pos" data-id="${p.id}" title="Hapus posisi">×</button></td>
+  </tr>`).join('') || `<tr><td colspan="10" class="muted" style="text-align:left;padding:12px 5px">Belum ada posisi. Klik "+ Tambah posisi".</td></tr>`;
   positions.forEach(p => recomputeRow(p.id));
   updatePositionsSummary();
 }
-
+function recomputeRow(id){
+  const p = positions.find(x => x.id === id);
+  const pnlCell = $('pos-pnl-' + id), statusCell = $('pos-status-' + id);
+  if (!p || !pnlCell) return;
+  const ok = p.entry && p.mark && p.qty;
+  const { pnlUsd, roi } = calcPositionPNL(p);
+  const kurs = getKurs();
+  pnlCell.innerHTML = ok ? `<span class="${cls(pnlUsd)}">${sUSD(pnlUsd)}</span><small>${sIDR(pnlUsd * kurs)} · ROI ${p.margin > 0 ? fmtPct(roi * 100) : '-'}</small>` : '<span class="muted">-</span>';
+  statusCell.innerHTML = ok ? (pnlUsd > 0 ? '<span class="tag tp">UNTUNG</span>' : pnlUsd < 0 ? '<span class="tag sl">RUGI</span>' : '<span class="tag be">BEP</span>') : '<span class="muted">-</span>';
+}
+function openPnlTotal(){ return positions.filter(p => p.entry && p.mark && p.qty).reduce((s, p) => s + calcPositionPNL(p).pnlUsd, 0); }
 function updatePositionsSummary(){
   const kurs = getKurs();
-  const validPositions = positions.filter(p => p.entry && p.mark && p.qty);
-  let totalMargin = 0, totalPnl = 0;
-  positions.forEach(p => { totalMargin += (p.margin || 0); });
-  validPositions.forEach(p => { totalPnl += calcPositionPNL(p).pnlUsd; });
+  const totalMargin = positions.reduce((s, p) => s + (p.margin || 0), 0);
+  const totalPnl = openPnlTotal();
+  $('pos-count').textContent = positions.length;
+  $('pos-total-margin-usd').textContent = fmtUSD(totalMargin);
+  $('pos-total-margin-idr').textContent = fmtIDR(totalMargin * kurs);
+  $('pos-total-pnl-usd').textContent = sUSD(totalPnl);
+  $('pos-total-pnl-idr').textContent = sIDR(totalPnl * kurs);
+  const box = $('pos-total-pnl-box');
+  box.classList.toggle('good', totalPnl > 0); box.classList.toggle('bad', totalPnl < 0);
 
-  document.getElementById('pos-count').textContent = positions.length;
-  document.getElementById('pos-total-margin-usd').textContent = fmtUSD(totalMargin);
-  document.getElementById('pos-total-margin-idr').textContent = fmtIDR(totalMargin * kurs);
-
-  const pnlUsdEl = document.getElementById('pos-total-pnl-usd');
-  const pnlIdrEl = document.getElementById('pos-total-pnl-idr');
-  const pnlBox = document.getElementById('pos-total-pnl-box');
-  pnlUsdEl.textContent = (totalPnl >= 0 ? '+' : '') + fmtUSD(totalPnl);
-  pnlIdrEl.textContent = (totalPnl >= 0 ? '+' : '') + fmtIDR(totalPnl * kurs);
-  pnlBox.classList.remove('stat-profit', 'stat-loss');
-  if (totalPnl > 0) pnlBox.classList.add('stat-profit');
-  else if (totalPnl < 0) pnlBox.classList.add('stat-loss');
-  // Risk check vs equity
-  const equityRp = parseFloat(document.getElementById('pos-equity-rp').value) || 0;
-  const maxRiskPct = parseFloat(document.getElementById('pos-max-risk-pct').value) || 0;
-  const totalPnlRp = totalPnl * kurs;
-  const verdictEl = document.getElementById('pos-risk-verdict');
-  const warnBox = document.getElementById('pos-risk-warning');
-  const warnTitle = document.getElementById('pos-risk-warning-title');
-  const warnBody = document.getElementById('pos-risk-warning-body');
-
-  if (equityRp <= 0){
-    verdictEl.textContent = 'Isi saldo akun kamu dulu buat lihat status risiko.';
-    verdictEl.className = 'risk-verdict';
-    warnBox.classList.remove('show', 'amber');
+  const P = lastP || readParams();
+  const equityRp = P.saldoUsd * kurs;
+  const maxRisk = parseFloat($('pos-max-risk-pct').value) || 0;
+  const rb = $('pos-risk-box'), rt = $('pos-risk-title'), rbody = $('pos-risk-body');
+  rb.className = 'box';
+  if (!positions.length) { rb.hidden = true; return; }
+  rb.hidden = false;
+  if (!(equityRp > 0)) { rb.classList.add('info'); rt.textContent = 'Isi saldo akun di langkah 3'; rbody.textContent = 'Saldo dipakai untuk membandingkan rugi berjalan dengan batas harian.'; return; }
+  const pnlRp = totalPnl * kurs, pct = pnlRp / equityRp * 100;
+  if (pnlRp < 0 && Math.abs(pct) >= maxRisk) {
+    rb.classList.add('bad'); rt.textContent = 'Melebihi batas rugi harian — stop & evaluasi';
+    rbody.innerHTML = `Rugi berjalan <b>${fmtIDR(pnlRp)}</b> = ${fmtP(Math.abs(pct))} saldo, melebihi batas ${maxRisk}%. Sebaiknya berhenti membuka posisi baru hari ini — jangan menambah posisi untuk "membalikkan" kerugian.`;
+  } else if (pnlRp < 0) {
+    rb.classList.add('warn'); rt.textContent = 'Masih dalam batas, tetap waspada';
+    rbody.innerHTML = `Rugi berjalan <b>${fmtIDR(pnlRp)}</b> = ${fmtP(Math.abs(pct))} saldo, masih di bawah batas ${maxRisk}%.`;
   } else {
-    const riskPct = (totalPnlRp / equityRp) * 100; // negatif kalau rugi
-    if (totalPnlRp < 0 && Math.abs(riskPct) >= maxRiskPct){
-      verdictEl.textContent = `Rugi berjalan sudah ${Math.abs(riskPct).toFixed(2)}% dari saldo — melebihi batas risiko harian (${maxRiskPct}%).`;
-      verdictEl.className = 'risk-verdict bad';
-      warnBox.classList.add('show');
-      warnBox.classList.remove('amber');
-      warnTitle.textContent = 'Melebihi batas risiko harian — stop & evaluasi';
-      warnBody.innerHTML = `Total rugi berjalan kamu (<b>${fmtIDR(Math.abs(totalPnlRp))}</b>) sudah lebih besar dari batas risiko harian yang kamu tetapkan (<b>${maxRiskPct}%</b> dari saldo). Ini sinyal buat berhenti buka posisi baru dulu hari ini, dan evaluasi ulang posisi yang masih terbuka — jangan nambah posisi buat "balikin" kerugian.`;
-    } else if (totalPnlRp < 0){
-      verdictEl.textContent = `Rugi berjalan ${Math.abs(riskPct).toFixed(2)}% dari saldo — masih dalam batas (${maxRiskPct}%), tapi tetap waspada.`;
-      verdictEl.className = 'risk-verdict amber';
-      warnBox.classList.add('show', 'amber');
-      warnTitle.textContent = 'Masih dalam batas, tetap waspada';
-      warnBody.innerHTML = `Rugi berjalan kamu sekarang <b>${fmtIDR(Math.abs(totalPnlRp))}</b> (${Math.abs(riskPct).toFixed(2)}% dari saldo), masih di bawah batas <b>${maxRiskPct}%</b>. Kalau nambah rugi lagi, pertimbangkan berhenti trading buat hari ini.`;
-    } else {
-      verdictEl.textContent = `Posisi terbuka kamu sekarang untung ${riskPct.toFixed(2)}% dari saldo. Aman.`;
-      verdictEl.className = 'risk-verdict ok';
-      warnBox.classList.remove('show', 'amber');
-    }
+    rb.classList.add('ok'); rt.textContent = 'Aman';
+    rbody.innerHTML = `Posisi terbuka sedang untung ${fmtP(pct)} dari saldo.`;
   }
-  updateGrandTotal();
 }
 
-document.getElementById('add-position-btn').addEventListener('click', addPosition);
-document.getElementById('pos-equity-rp').addEventListener('input', updatePositionsSummary);
-document.getElementById('pos-max-risk-pct').addEventListener('input', updatePositionsSummary);
-document.getElementById('kurs').addEventListener('input', () => { positions.forEach(p => recomputeRow(p.id)); updatePositionsSummary(); updateHistorySummary(); });
-
-renderPositions();
-
-/* ================= RIWAYAT & AKUMULASI TOTAL ================= */
-function addHistory(){
-  tradeHistory.push({id: historyIdSeq++, symbol:'', side:'long', lev:10, pnl:0, roi:''});
-  renderHistory();
-}
-function removeHistory(id){
-  tradeHistory = tradeHistory.filter(h => h.id !== id);
-  renderHistory();
-}
-function onHistoryInput(id, field, value){
-  const h = tradeHistory.find(h => h.id === id);
-  if (!h) return;
-  if (field === 'symbol' || field === 'side' || field === 'roi'){
-    h[field] = value;
-  } else {
-    h[field] = parseFloat(value);
-    if (isNaN(h[field])) h[field] = 0;
-  }
-  updateHistorySummary();
-}
-
+/* ================= RIWAYAT ================= */
+function parseRoi(s){ const v = parseNum(String(s || '').replace('%', ''), { decimalComma: true }); return isFinite(v) ? v : null; }
 function renderHistory(){
-  const tbody = document.getElementById('history-rows');
-  tbody.innerHTML = '';
-  tradeHistory.forEach(h => {
-    const tr = document.createElement('tr');
-    tr.innerHTML = `
-      <td><input type="text" class="table-input symbol-input" value="${h.symbol}" placeholder="UAIUSDT"
-            oninput="onHistoryInput(${h.id}, 'symbol', this.value)"></td>
-      <td>
-        <select class="table-select" onchange="onHistoryInput(${h.id}, 'side', this.value)">
-          <option value="long" ${h.side === 'long' ? 'selected' : ''}>Long</option>
-          <option value="short" ${h.side === 'short' ? 'selected' : ''}>Short</option>
-        </select>
-      </td>
-      <td><input type="number" class="table-input" value="${h.lev}"
-            oninput="onHistoryInput(${h.id}, 'lev', this.value)"></td>
-      <td><input type="number" class="table-input" value="${h.pnl}" step="any"
-            oninput="onHistoryInput(${h.id}, 'pnl', this.value)"></td>
-      <td><input type="text" class="table-input" value="${h.roi}" placeholder="-82,78%"
-            oninput="onHistoryInput(${h.id}, 'roi', this.value)"></td>
-      <td class="row-remove-cell"><button type="button" class="btn-remove" onclick="removeHistory(${h.id})" title="Hapus riwayat">&times;</button></td>
-    `;
-    tbody.appendChild(tr);
-  });
+  $('history-rows').innerHTML = tradeHistory.map(h => `<tr>
+    <td><input class="w-date" type="date" data-hist="${h.id}" data-f="date" value="${esc(h.date)}"></td>
+    <td><input class="w-sym" type="text" data-hist="${h.id}" data-f="symbol" value="${esc(h.symbol)}" placeholder="UAIUSDT"></td>
+    <td><select data-hist="${h.id}" data-f="side"><option value="long" ${h.side === 'long' ? 'selected' : ''}>Long</option><option value="short" ${h.side === 'short' ? 'selected' : ''}>Short</option></select></td>
+    <td><input class="w-s" type="number" data-hist="${h.id}" data-f="lev" value="${h.lev}"></td>
+    <td><input type="number" step="any" data-hist="${h.id}" data-f="margin" value="${h.margin || ''}" placeholder="opsional"></td>
+    <td><input type="text" inputmode="decimal" data-hist="${h.id}" data-f="pnl" value="${h.pnl}" placeholder="-2.15"></td>
+    <td class="calc" id="hist-rp-${h.id}"></td>
+    <td><input class="w-s" type="text" data-hist="${h.id}" data-f="roi" value="${esc(h.roi)}" placeholder="otomatis" style="width:84px"></td>
+    <td><button type="button" class="icon-btn" data-action="del-hist" data-id="${h.id}" title="Hapus riwayat">×</button></td>
+  </tr>`).join('') || `<tr><td colspan="9" class="muted" style="text-align:left;padding:12px 5px">Belum ada riwayat. Klik "+ Tambah riwayat" setiap menutup posisi.</td></tr>`;
   updateHistorySummary();
 }
-
+function updateHistoryRow(h){
+  const cell = $('hist-rp-' + h.id);
+  if (!cell) return;
+  const kurs = getKurs();
+  const roiTyped = parseRoi(h.roi);
+  const roiAuto = h.margin > 0 ? h.pnl / h.margin * 100 : null;
+  const roiTxt = roiTyped !== null ? '' : (roiAuto !== null ? `ROI otomatis ${fmtPct(roiAuto)}` : '');
+  cell.innerHTML = `<span class="${cls(h.pnl)}">${sIDR(h.pnl * kurs)}</span>${roiTxt ? `<small>${roiTxt}</small>` : ''}`;
+}
 function updateHistorySummary(){
   const kurs = getKurs();
-  let total = 0;
-  tradeHistory.forEach(h => { total += (h.pnl || 0); });
+  tradeHistory.forEach(updateHistoryRow);
+  const st = historyStats(tradeHistory);
+  $('hist-count').textContent = st.count;
+  $('hist-wl').textContent = `${st.wins} menang · ${st.losses} kalah${st.flat ? ' · ' + st.flat + ' impas' : ''}`;
+  $('hist-winrate').textContent = st.winRate === null ? '-' : fmtP(st.winRate, 1);
+  $('hist-total-usd').textContent = sUSD(st.net);
+  $('hist-total-idr').textContent = sIDR(st.net * kurs);
+  const tb = $('hist-total-box'); tb.classList.toggle('good', st.net > 0); tb.classList.toggle('bad', st.net < 0);
+  $('hist-profit').textContent = '+' + fmtUSD(st.profit);
+  $('hist-loss').textContent = fmtUSD(st.loss);
+  $('hist-avg-profit').textContent = st.avgProfit === null ? '-' : sUSD(st.avgProfit);
+  $('hist-avg-profit-idr').textContent = st.avgProfit === null ? '' : sIDR(st.avgProfit * kurs);
+  $('hist-avg-loss').textContent = st.avgLoss === null ? '-' : fmtUSD(st.avgLoss);
+  $('hist-avg-loss-idr').textContent = st.avgLoss === null ? '' : fmtIDR(st.avgLoss * kurs);
 
-  document.getElementById('hist-count').textContent = tradeHistory.length;
-  const totalBox = document.getElementById('hist-total-box');
-  const totalUsdEl = document.getElementById('hist-total-usd');
-  const totalIdrEl = document.getElementById('hist-total-idr');
-  totalUsdEl.textContent = (total >= 0 ? '+' : '') + fmtUSD(total);
-  totalIdrEl.textContent = (total >= 0 ? '+' : '') + fmtIDR(total * kurs);
-  totalBox.classList.remove('stat-profit', 'stat-loss');
-  if (total > 0) totalBox.classList.add('stat-profit');
-  else if (total < 0) totalBox.classList.add('stat-loss');
+  const open = openPnlTotal(), grand = st.net + open;
+  $('grand-total-usd').textContent = sUSD(grand);
+  $('grand-total-idr').innerHTML = `${sIDR(grand * kurs)} · realized ${sUSD(st.net)} + unrealized ${sUSD(open)}`;
+  const gb = $('grand-total-box'); gb.classList.toggle('good', grand > 0); gb.classList.toggle('bad', grand < 0);
 
-  const verdictEl = document.getElementById('hist-verdict');
-  if (tradeHistory.length === 0){
-    verdictEl.textContent = '-';
-    verdictEl.className = 'risk-verdict';
-  } else if (total > 0){
-    verdictEl.textContent = `Dari ${tradeHistory.length} posisi yang sudah ditutup, akumulasi kamu UNTUNG ${fmtUSD(total)} (${fmtIDR(total * kurs)}) sejak posisi pertama.`;
-    verdictEl.className = 'risk-verdict ok';
-  } else if (total < 0){
-    verdictEl.textContent = `Dari ${tradeHistory.length} posisi yang sudah ditutup, akumulasi kamu RUGI ${fmtUSD(Math.abs(total))} (${fmtIDR(Math.abs(total) * kurs)}) sejak posisi pertama.`;
-    verdictEl.className = 'risk-verdict bad';
-  } else {
-    verdictEl.textContent = `Dari ${tradeHistory.length} posisi yang sudah ditutup, akumulasi kamu impas (breakeven).`;
-    verdictEl.className = 'risk-verdict amber';
+  const v = $('hist-verdict');
+  if (!st.count) { v.textContent = '-'; v.className = 'verdict'; }
+  else if (st.net > 0) { v.textContent = `Dari ${st.count} posisi yang sudah ditutup, akumulasi kamu UNTUNG ${fmtUSD(st.net)} (${fmtIDR(st.net * kurs)}).`; v.className = 'verdict ok'; }
+  else if (st.net < 0) { v.textContent = `Dari ${st.count} posisi yang sudah ditutup, akumulasi kamu RUGI ${fmtUSD(Math.abs(st.net))} (${fmtIDR(Math.abs(st.net) * kurs)}).`; v.className = 'verdict bad'; }
+  else { v.textContent = `Dari ${st.count} posisi yang sudah ditutup, akumulasi kamu impas (breakeven).`; v.className = 'verdict warn'; }
+}
+
+/* ================= Simpan di browser ================= */
+const STORE_KEY = 'kalkulator-signal-v2';
+let saveTimer = null;
+function saveSoon(){ clearTimeout(saveTimer); saveTimer = setTimeout(save, 300); }
+function save(){
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify({
+      theme: document.body.getAttribute('data-theme'),
+      text: $('signal-text').value,
+      form: { symbol: $('f-symbol').value, sl: $('f-sl').value, lev: $('f-lev').value, amount: $('f-amount').value,
+              trailType: $('f-trail-type').value, trailTrigger: $('f-trail-trigger').value,
+              saldo: $('f-saldo').value, kurs: $('f-kurs').value, manual: $('f-manual').value,
+              fee: $('f-fee').value, mmr: $('f-mmr').value, instrument: $('f-instrument').value, maxRisk: $('pos-max-risk-pct').value },
+      S, positions, positionIdSeq, tradeHistory, historyIdSeq
+    }));
+  } catch (e) { /* penyimpanan tidak tersedia — abaikan */ }
+}
+function load(){
+  try {
+    const d = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+    if (!d) return false;
+    if (d.theme) setTheme(d.theme);
+    $('signal-text').value = d.text || '';
+    const f = d.form || {};
+    const set = (id, v) => { if (v !== undefined && v !== null) $(id).value = v; };
+    set('f-symbol', f.symbol); set('f-sl', f.sl); set('f-lev', f.lev); set('f-amount', f.amount);
+    set('f-trail-type', f.trailType); set('f-saldo', f.saldo); set('f-kurs', f.kurs); set('f-manual', f.manual);
+    set('f-fee', f.fee); set('f-mmr', f.mmr); set('f-instrument', f.instrument); set('pos-max-risk-pct', f.maxRisk);
+    if (d.S) Object.assign(S, d.S);
+    if (!S.entries || !S.entries.length) S.entries = [{ price:'', alloc:'100' }];
+    if (!S.tps || !S.tps.length) S.tps = [{ price:'', close:'100' }];
+    if (Array.isArray(d.positions)) positions = d.positions;
+    if (d.positionIdSeq) positionIdSeq = d.positionIdSeq;
+    if (Array.isArray(d.tradeHistory)) tradeHistory = d.tradeHistory;
+    if (d.historyIdSeq) historyIdSeq = d.historyIdSeq;
+    renderEntries(); renderTps();
+    if (f.trailTrigger) $('f-trail-trigger').value = f.trailTrigger;
+    return true;
+  } catch (e) { return false; }
+}
+
+/* ================= Event ================= */
+function setTheme(t){
+  document.body.setAttribute('data-theme', t);
+  $('theme-dark').classList.toggle('active', t === 'dark');
+  $('theme-light').classList.toggle('active', t === 'light');
+}
+let toastTimer;
+function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600); }
+
+document.addEventListener('input', e => {
+  const t = e.target;
+  t.classList.remove('need');
+  if (t.dataset.list) {
+    const arr = S[t.dataset.list], i = +t.dataset.i;
+    if (arr[i]) arr[i][t.dataset.f] = t.value;
+    render(); return;
   }
+  if (t.dataset.pos) {
+    const p = positions.find(x => x.id === +t.dataset.pos); if (!p) return;
+    const f = t.dataset.f;
+    if (f === 'symbol' || f === 'side') p[f] = t.value; else { const v = parseFloat(t.value); p[f] = isNaN(v) ? 0 : v; }
+    recomputeRow(p.id); updatePositionsSummary(); updateHistorySummary(); saveSoon(); return;
+  }
+  if (t.dataset.hist) {
+    const h = tradeHistory.find(x => x.id === +t.dataset.hist); if (!h) return;
+    const f = t.dataset.f;
+    if (f === 'pnl') { const v = parseNum(t.value, { decimalComma: true }); h.pnl = isFinite(v) ? v : 0; }
+    else if (f === 'lev' || f === 'margin') { const v = parseFloat(t.value); h[f] = isNaN(v) ? 0 : v; }
+    else h[f] = t.value;
+    updateHistorySummary(); saveSoon(); return;
+  }
+  if (t.id === 'signal-text') { updateStepper(lastP || readParams(), lastSim || {}); saveSoon(); return; }
+  if (t.name === 'amode') return;
+  render();
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.name === 'amode') { S.amountMode = t.value; updateSegs(); render(); if (lastP) renderParseReportIfAny(); return; }
+  if (t.dataset.pos || t.dataset.hist) return; // sudah ditangani oleh 'input'
+  if (t.tagName === 'SELECT') { t.classList.remove('need'); render(); }
+});
+let lastParsed = null;
+function renderParseReportIfAny(){ if (lastParsed) renderParseReport(lastParsed); }
 
-  updateGrandTotal();
+document.addEventListener('click', e => {
+  const segBtn = e.target.closest('[data-seg] button');
+  if (segBtn) {
+    const seg = segBtn.closest('[data-seg]');
+    const key = seg.dataset.seg;
+    seg.classList.remove('need');
+    if (key === 'allocMode' && segBtn.dataset.v === 'manual' && S.allocMode !== 'manual') {
+      const d = evenSplit(S.entries.length);
+      S.entries.forEach((en, i) => { if (!(parseFloat(en.alloc) >= 0) || en.alloc === '') en.alloc = String(d[i]); });
+      const sum = S.entries.reduce((s, en) => s + (parseFloat(en.alloc) || 0), 0);
+      if (Math.abs(sum - 100) > 0.01) S.entries.forEach((en, i) => en.alloc = String(d[i]));
+    }
+    S[key] = segBtn.dataset.v;
+    updateSegs();
+    if (key === 'allocMode') renderEntries();
+    render(); return;
+  }
+  const a = e.target.closest('[data-action]');
+  if (!a) return;
+  const act = a.dataset.action;
+  if (act === 'add-entry') { S.entries.push({ price:'', alloc:'0' }); if (S.allocMode === 'equal') { const d = evenSplit(S.entries.length); S.entries.forEach((en, i) => en.alloc = String(d[i])); } renderEntries(); render(); }
+  else if (act === 'del-entry') { if (S.entries.length > 1) { S.entries.splice(+a.dataset.i, 1); renderEntries(); render(); } }
+  else if (act === 'add-tp') { S.tps.push({ price:'', close:'0' }); renderTps(); render(); }
+  else if (act === 'del-tp') { if (S.tps.length > 1) { S.tps.splice(+a.dataset.i, 1); renderTps(); render(); } }
+  else if (act === 'tp-even') { const d = evenSplit(S.tps.length); S.tps.forEach((t, i) => t.close = String(d[i])); renderTps(); render(); }
+  else if (act === 'del-pos') { positions = positions.filter(p => p.id !== +a.dataset.id); renderPositions(); updateHistorySummary(); saveSoon(); }
+  else if (act === 'del-hist') { tradeHistory = tradeHistory.filter(h => h.id !== +a.dataset.id); renderHistory(); saveSoon(); }
+});
+
+$('btn-parse').addEventListener('click', () => { doParseTracked(); });
+$('btn-example').addEventListener('click', () => { $('signal-text').value = EXAMPLE; doParseTracked(); toast('Contoh signal dimuat.'); });
+$('btn-reset').addEventListener('click', () => {
+  $('signal-text').value = '';
+  $('parse-report').innerHTML = '';
+  lastParsed = null;
+  $('f-symbol').value = ''; $('f-sl').value = ''; $('f-trail-type').value = 'none';
+  S.entries = [{ price:'', alloc:'100' }]; S.tps = [{ price:'', close:'100' }]; S.side = ''; S.allocMode = 'equal';
+  document.querySelectorAll('.need').forEach(n => n.classList.remove('need'));
+  renderEntries(); renderTps(); updateSegs(); render();
+  $('signal-text').focus();
+});
+$('btn-paste').addEventListener('click', async () => {
+  try {
+    const txt = await navigator.clipboard.readText();
+    if (!txt || !txt.trim()) { toast('Clipboard kosong.'); return; }
+    $('signal-text').value = txt; doParseTracked();
+  } catch (err) { toast('Browser tidak mengizinkan akses clipboard. Tempel manual (Ctrl+V / tahan lalu Tempel).'); $('signal-text').focus(); }
+});
+$('signal-text').addEventListener('paste', () => setTimeout(doParseTracked, 0));
+function doParseTracked(){
+  const txt = $('signal-text').value;
+  if (!txt.trim()) { toast('Kotak signal masih kosong. Tempel signal dulu.'); return; }
+  lastParsed = parseSignal(txt);
+  applyParsed(lastParsed);
 }
+$('add-position-btn').addEventListener('click', () => { positions.push({ id: positionIdSeq++, symbol:'', side:'long', lev:10, entry:0, mark:0, qty:0, margin:0 }); renderPositions(); saveSoon(); });
+$('add-history-btn').addEventListener('click', () => {
+  const P = lastP || readParams();
+  const today = new Date(); const iso = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  tradeHistory.push({ id: historyIdSeq++, date: iso, symbol: (P.symbol || '').replace('/', ''), side: P.side || 'long', lev: P.lev || 10, margin: 0, pnl: 0, roi: '' });
+  renderHistory(); saveSoon();
+});
+$('theme-dark').addEventListener('click', () => { setTheme('dark'); saveSoon(); });
+$('theme-light').addEventListener('click', () => { setTheme('light'); saveSoon(); });
 
-function updateGrandTotal(){
-  const kurs = getKurs();
-  const openTotal = positions
-    .filter(p => p.entry && p.mark && p.qty)
-    .reduce((s, p) => s + calcPositionPNL(p).pnlUsd, 0);
-  const histTotal = tradeHistory.reduce((s, h) => s + (h.pnl || 0), 0);
-  const grand = openTotal + histTotal;
-
-  const grandBox = document.getElementById('grand-total-box');
-  if (!grandBox) return;
-  document.getElementById('grand-total-usd').textContent = (grand >= 0 ? '+' : '') + fmtUSD(grand);
-  document.getElementById('grand-total-idr').textContent = (grand >= 0 ? '+' : '') + fmtIDR(grand * kurs);
-  grandBox.classList.remove('stat-profit', 'stat-loss');
-  if (grand > 0) grandBox.classList.add('stat-profit');
-  else if (grand < 0) grandBox.classList.add('stat-loss');
+/* ================= Mulai ================= */
+renderEntries(); renderTps();
+if (load()) {
+  updateSegs();
+  if ($('signal-text').value.trim()) { lastParsed = parseSignal($('signal-text').value); renderParseReport(lastParsed); }
+  render();
+} else {
+  $('signal-text').value = EXAMPLE;
+  lastParsed = parseSignal(EXAMPLE);
+  applyParsed(lastParsed);
 }
-
-document.getElementById('add-history-btn').addEventListener('click', addHistory);
+renderPositions();
 renderHistory();
-
 </script>
 </body>
 </html>
